@@ -49,7 +49,7 @@ final class ReportView extends JPanel {
         var selected=period.value();
         window.run(()->service.report(selected.toString()),data->{
             loaded=true;
-            render(data);
+            render(Vietnamese.node(data));
         },fetch,period.button());
     }
 

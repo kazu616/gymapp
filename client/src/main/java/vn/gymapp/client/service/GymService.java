@@ -1,9 +1,12 @@
 package vn.gymapp.client.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
+import java.io.IOException;
+import vn.gymapp.client.data.GymApi;
 import java.util.Map;
+import java.util.List;
+import vn.gymapp.client.dto.request.*;
+import vn.gymapp.client.dto.response.*;
 import vn.gymapp.client.data.ApiClient;
 
 public final class GymService {
@@ -16,20 +19,123 @@ public final class GymService {
     }
 
     private final ApiClient api;
-    public GymService(ApiClient api) { this.api=api; }
+    private final GymApi endpoints;
+    private final com.fasterxml.jackson.databind.ObjectMapper json = new com.fasterxml.jackson.databind.ObjectMapper();
 
-    public User login(String username,String password) throws Exception {
-        var user=api.request("POST","/session",Map.of("username",username,"password",password));
-        return user(user);
+    public GymService(ApiClient api) {
+        this.api = api;
+        endpoints = api.endpoints();
     }
 
-    private User user(JsonNode data) {
-        return new User(data.path("name").asText(),data.path("role").asText(),data.path("branchId").asText(""),data.path("tenantId").asText(""));
+    public User login(String username, String password) throws IOException {
+        return user(api.execute(endpoints.login(new LoginRequest(username, password))));
     }
 
-    public User selectBranch(String branch) throws Exception {
-        var form=new java.util.LinkedHashMap<String,Object>();form.put("branch_id",branch.isBlank()?null:Long.valueOf(branch));
-        return user(api.request("POST","/session/branch",form));
+    private User user(SessionResponse session) {
+        return new User(session.name(), session.role(),
+                java.util.Objects.toString(session.branchId(), ""), java.util.Objects.toString(session.tenantId(), ""));
+    }
+
+    public User selectBranch(String branch) throws IOException {
+        var selection = new BranchSelectionRequest(branch.isBlank() ? null : Long.valueOf(branch));
+        return user(api.execute(endpoints.selectBranch(selection)));
+    }
+
+    public void logout() throws IOException {
+        try { api.execute(endpoints.logout()); }
+        finally { api.clearSession(); }
+    }
+
+    public JsonNode list(String resource, String keyword, int offset) throws IOException {
+        return api.execute(endpoints.list(resource, keyword, offset, null));
+    }
+
+    public JsonNode list(String resource, String keyword, int offset, java.util.List<Map<String,String>> filters) throws IOException {
+        return api.execute(endpoints.list(resource, keyword, offset, json.writeValueAsString(filters)));
+    }
+
+    public ScanResponse scan(String code) throws IOException {
+        return api.execute(endpoints.scan(new ScanRequest(code)));
+    }
+
+    public JsonNode get(String resource, String id) throws IOException {
+        return api.execute(endpoints.get(resource, id));
+    }
+
+    public SavedResponse create(String resource, Map<String, Object> body) throws IOException {
+        return api.execute(endpoints.create(resource, json.valueToTree(body)));
+    }
+
+    public SavedResponse update(String resource, String id, Map<String, Object> body) throws IOException {
+        return api.execute(endpoints.update(resource, id, json.valueToTree(body)));
+    }
+
+    public Void remove(String resource, String id) throws IOException {
+        return api.execute(endpoints.remove(resource, id));
+    }
+
+    public SavedResponse createOwner(String tenant, CreateAccountRequest body) throws IOException {
+        return api.execute(endpoints.createOwner(tenant, body));
+    }
+
+    public SavedResponse createManager(String branch, CreateAccountRequest body) throws IOException {
+        return api.execute(endpoints.createManager(branch, body));
+    }
+
+    public SavedResponse issueLicense(String branch, IssueLicenseRequest body) throws IOException {
+        return api.execute(endpoints.issueLicense(branch, body));
+    }
+
+    public Void revokeLicense(String license, RevokeLicenseRequest body) throws IOException {
+        return api.execute(endpoints.revokeLicense(license, body));
+    }
+
+    public PaymentResponse membership(MembershipRequest body) throws IOException {
+        return api.execute(endpoints.membership(body));
+    }
+
+    public PaymentResponse upgrade(UpgradeRequest body) throws IOException {
+        return api.execute(endpoints.upgrade(body));
+    }
+
+    public PaymentResponse dayPass(DayPassRequest body) throws IOException {
+        return api.execute(endpoints.dayPass(body));
+    }
+
+    public DayOfferResponse dayOffer() throws IOException {
+        return api.execute(endpoints.dayOffer());
+    }
+
+    public MonthlyReportResponse report(String month) throws IOException {
+        return api.execute(endpoints.report(month));
+    }
+
+    public List<EquipmentResponse> equipment() throws IOException {
+        return api.execute(endpoints.equipment());
+    }
+
+    public List<BankResponse> banks() throws IOException {
+        return api.execute(endpoints.banks());
+    }
+
+    public List<PaymentResponse> payments() throws IOException {
+        return api.execute(endpoints.payments());
+    }
+
+    public PaymentResponse payment(long id) throws IOException {
+        return api.execute(endpoints.payment(id));
+    }
+
+    public PaymentResponse paymentAction(long id, String action) throws IOException {
+        return api.execute(endpoints.paymentAction(id, action));
+    }
+
+    public WorkAttendanceResponse workAttendance(String month) throws IOException {
+        return api.execute(endpoints.workAttendance(month));
+    }
+
+    public ScanResponse clock() throws IOException {
+        return api.execute(endpoints.clock());
     }
 
     public java.util.List<JsonNode> availableBranches() throws Exception {
@@ -38,52 +144,6 @@ public final class GymService {
             var batch=list("branch","",offset);batch.forEach(result::add);
             if(batch.size()<100)return result;
         }
-    }
-
-    public void logout() throws Exception {
-        try { api.request("DELETE","/session",null); }
-        finally { api.clearSession(); }
-    }
-
-    public JsonNode list(String resource,String keyword,int offset) throws Exception {
-        return api.request("GET","/catalog/"+resource+"?q="+encode(keyword)+"&offset="+offset,null);
-    }
-
-    public JsonNode list(String resource,String keyword,int offset,java.util.List<Map<String,String>> filters) throws Exception {
-        String encoded=new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(filters);
-        return api.request("GET","/catalog/"+resource+"?q="+encode(keyword)+"&offset="+offset+"&filters="+encode(encoded),null);
-    }
-
-    public JsonNode get(String resource,String id) throws Exception {
-        return api.request("GET","/catalog/"+resource+"/"+encode(id),null);
-    }
-
-    public JsonNode create(String resource,Map<String,Object> fields) throws Exception {
-        return api.request("POST","/catalog/"+resource,fields);
-    }
-
-    public JsonNode update(String resource,String id,Map<String,Object> fields) throws Exception {
-        return api.request("PUT","/catalog/"+resource+"/"+encode(id),fields);
-    }
-
-    public JsonNode remove(String resource,String id) throws Exception {
-        return api.request("DELETE","/catalog/"+resource+"/"+encode(id),null);
-    }
-
-    public JsonNode action(String path,Map<String,Object> form) throws Exception { return api.request("POST",path,form); }
-    public JsonNode scan(String code) throws Exception { return action("/attendance/scan",Map.of("code",code)); }
-    public JsonNode dayOffer() throws Exception { return api.request("GET","/day-passes/offer",null); }
-    public JsonNode report(String month) throws Exception {
-        return api.request("GET","/reports/month?month="+encode(month),null);
-    }
-    public JsonNode equipment() throws Exception { return api.request("GET","/reports/equipment",null); }
-    public JsonNode payments() throws Exception { return api.request("GET","/payments",null); }
-    public JsonNode banks() throws Exception { return api.request("GET","/banks",null); }
-    public JsonNode workAttendance(String month) throws Exception { return api.request("GET","/me/attendance?month="+encode(month),null); }
-    public JsonNode clock() throws Exception { return api.request("POST","/me/attendance/scan",Map.of()); }
-    public JsonNode payment(long id) throws Exception { return api.request("GET","/payments/"+id,null); }
-    public JsonNode paymentAction(long id,String action) throws Exception {
-        return api.request("POST","/payments/"+id+"/"+action,Map.of());
     }
 
     public java.util.List<JsonNode> availablePlans() throws Exception {
@@ -96,5 +156,4 @@ public final class GymService {
         }
     }
 
-    private String encode(String value) { return URLEncoder.encode(value,StandardCharsets.UTF_8); }
 }

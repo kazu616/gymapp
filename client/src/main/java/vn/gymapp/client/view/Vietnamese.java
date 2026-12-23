@@ -196,6 +196,10 @@ final class Vietnamese {
         return value.isValueNode()?value.asText():value.toString();
     }
 
+    private static final com.fasterxml.jackson.databind.ObjectMapper JSON = new com.fasterxml.jackson.databind.ObjectMapper();
+
+    static JsonNode node(Object value) { return JSON.valueToTree(value); }
+
     static String format(String key,JsonNode value) {
         String data=raw(value);
         if(data.isEmpty()) return "—";

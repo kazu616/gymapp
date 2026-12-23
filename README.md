@@ -26,6 +26,18 @@ Dừng ứng dụng:
 kiri compose stop
 ```
 
+## Role và chức năng
+
+| Role | Vai trò / phạm vi | Chức năng |
+|---|---|---|
+| `PLATFORM_ADMIN` | Quản trị toàn nền tảng | Quản lý đại lý, chi nhánh; tạo chủ đại lý và quản lý chi nhánh; cấp/thu hồi license, xem lịch sử và doanh thu bán license. |
+| `TENANT_ADMIN` | Chủ đại lý, các chi nhánh thuộc chuỗi | Cập nhật thông tin đại lý; quản lý chi nhánh và nhân sự; xem license, báo cáo toàn chuỗi; chọn chi nhánh để quản lý vận hành như quản lý chi nhánh. |
+| `BRANCH_ADMIN` | Quản lý một chi nhánh | Quản lý hội viên, PT phụ trách, mua/gia hạn/chuyển gói, vé ngày và xác nhận thanh toán; quét mã, xem lịch sử ra vào; quản lý gói, dịch vụ, nhân viên, thiết bị, sửa chữa, điện nước/chi phí và thông tin chi nhánh; xem license, báo cáo doanh thu/chi phí, gia hạn và chuyển đổi khách ngày. |
+| `PT` | Huấn luyện viên tại chi nhánh | Chấm công cá nhân; xem học viên được phân công, gói đang tập và dịch vụ trong gói; tra cứu gói tập và dịch vụ. |
+| `ATTENDANT` | Nhân viên trực quầy tại chi nhánh | Chấm công cá nhân; quét mã vào/ra; tiếp nhận, cập nhật hội viên; bán/gia hạn/chuyển gói, phát hành vé ngày và xác nhận thanh toán tiền mặt/chuyển khoản. |
+
+Chức năng vận hành chi nhánh yêu cầu license còn hiệu lực. PT chỉ xem học viên mình phụ trách; nhân viên thao tác trong chi nhánh được phân công.
+
 ## Tài khoản mặc định
 
 | Vai trò | Tài khoản | Mật khẩu |

@@ -28,7 +28,7 @@ final class WorkAttendanceView extends JPanel {
         current.add(action,BorderLayout.EAST);add(current,BorderLayout.NORTH);
         clock.setEnabled(false);
         clock.addActionListener(e->owner.run(service::clock,result->{
-            if(result.path("action").asText().equals("IGNORED"))owner.message("Vừa ghi nhận chấm công, vui lòng chờ trước khi chấm lại.");
+            if(result.action().equals("IGNORED"))owner.message("Vừa ghi nhận chấm công, vui lòng chờ trước khi chấm lại.");
             reload();
         },clock));
         var history=Theme.card(new BorderLayout(0,14));
@@ -46,18 +46,18 @@ final class WorkAttendanceView extends JPanel {
         long request=++revision;
         owner.run(()->service.workAttendance(month.value().toString()),data->{
             if(request!=revision)return;
-            boolean inside=data.path("checked_in").asBoolean();
+            boolean inside=data.checkedIn();
             status.setText(inside?"Đang trong ca làm":"Chưa vào ca / đã ra ca");
             status.setForeground(inside?Theme.GREEN:Theme.INK);
-            profile.setText(data.path("staff_name").asText()+"  ·  Mã chấm công "+data.path("access_code").asText());
-            shift.setText(data.path("shift_starts_at").isNull()?"Ca làm: Chưa phân ca cố định":
-                    "Ca làm: "+data.path("shift_starts_at").asText()+" – "+data.path("shift_ends_at").asText());
+            profile.setText(data.staffName()+"  ·  Mã chấm công "+data.accessCode());
+            shift.setText(data.shiftStartsAt()==null?"Ca làm: Chưa phân ca cố định":
+                    "Ca làm: "+data.shiftStartsAt()+" – "+data.shiftEndsAt());
             clock.setText(inside?"Chấm công ra":"Chấm công vào");clock.setEnabled(true);
             var model=new DefaultTableModel(new String[]{"Giờ vào","Giờ ra"},0){
                 @Override public boolean isCellEditable(int r,int c){return false;}
             };
-            for(var row:data.path("records"))model.addRow(new Object[]{Vietnamese.format("checked_in_at",row.path("checked_in_at")),
-                    row.path("checked_out_at").isNull()?"Đang trong ca":Vietnamese.format("checked_out_at",row.path("checked_out_at"))});
+            for(var row:data.records())model.addRow(new Object[]{Vietnamese.format("checked_in_at",Vietnamese.node(row.checkedInAt())),
+                    row.checkedOutAt()==null?"Đang trong ca":Vietnamese.format("checked_out_at",Vietnamese.node(row.checkedOutAt()))});
             records.setModel(model);
         },fetch,month.button(),clock);
     }

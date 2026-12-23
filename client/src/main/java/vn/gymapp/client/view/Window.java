@@ -11,6 +11,9 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import vn.gymapp.client.data.ApiClient.ApiError;
 import vn.gymapp.client.service.GymService;
+import vn.gymapp.client.dto.request.*;
+import vn.gymapp.client.dto.response.BankResponse;
+import vn.gymapp.client.dto.response.SavedResponse;
 import static vn.gymapp.client.view.CatalogView.Page;
 
 public final class Window extends JFrame {
@@ -209,19 +212,25 @@ public final class Window extends JFrame {
         var panel=actionList();
         action(panel,"Tạo chủ đại lý","tenant_id full_name username password",fields->{
             String tenant=pathId(fields.remove("tenant_id"));
-            return service.action("/platform/tenants/"+tenant+"/owner",fields);
+            return service.createOwner(tenant, new CreateAccountRequest(
+                    (String) fields.get("full_name"), (String) fields.get("username"), (String) fields.get("password")));
         });
         action(panel,"Tạo quản lý chi nhánh","branch_id full_name username password",fields->{
             String branch=pathId(fields.remove("branch_id"));
-            return service.action("/platform/branches/"+branch+"/manager",fields);
+            return service.createManager(branch, new CreateAccountRequest(
+                    (String) fields.get("full_name"), (String) fields.get("username"), (String) fields.get("password")));
         });
         action(panel,"Cấp giấy phép","branch_id starts_at expires_at amount_vnd payment_method",fields->{
             String branch=pathId(fields.remove("branch_id"));
-            return service.action("/platform/branches/"+branch+"/licenses",fields);
+            return service.issueLicense(branch, new IssueLicenseRequest(
+                    (String) fields.get("starts_at"), (String) fields.get("expires_at"),
+                    fields.get("amount_vnd") == null ? null : new java.math.BigDecimal(fields.get("amount_vnd").toString()),
+                    (String) fields.get("payment_method")));
         });
         action(panel,"Thu hồi giấy phép","license_id note",fields->{
             String license=pathId(fields.remove("license_id"));
-            return service.action("/platform/licenses/"+license+"/revoke",fields);
+            service.revokeLicense(license, new RevokeLicenseRequest((String) fields.get("note")));
+            return null;
         });
         return panel;
     }
@@ -246,13 +255,13 @@ public final class Window extends JFrame {
             if(code.isBlank()) return;
             input.selectAll();
             run(()->service.scan(code),response->{
-                String action=response.path("action").asText();
+                String action=response.action();
                 String message=switch(action) {
                     case "CHECK_IN" -> "Đã ghi giờ vào";
                     case "CHECK_OUT" -> "Đã ghi giờ ra";
                     default -> "Đã bỏ qua lần đọc trùng";
                 };
-                result.setText(message+"  ·  Mã lượt "+response.path("id").asText());
+                result.setText(message+"  ·  Mã lượt "+response.id());
                 result.setForeground(action.equals("IGNORED")?Theme.AMBER:Theme.GREEN);
                 input.setText("");
                 input.requestFocusInWindow();
@@ -275,7 +284,8 @@ public final class Window extends JFrame {
         controls.add(new LocalTableFilter(this,table,"equipment",List.of("name","model_name","status","quantity","total_vnd"),equipmentRows::get).controls());
         panel.add(controls,BorderLayout.NORTH);
         panel.add(Theme.scroll(table),BorderLayout.CENTER);
-        fetch.addActionListener(e->run(service::equipment,rows->{
+        fetch.addActionListener(e->run(service::equipment,items->{
+            var rows = Vietnamese.node(items);
             equipmentRows.set(rows);
             var model=readOnly("Thiết bị","Mẫu thiết bị","Trạng thái","Số lượng","Tổng giá trị");
             for(var row:rows) model.addRow(List.of("name","model_name","status","quantity","total_vnd")
@@ -323,7 +333,7 @@ public final class Window extends JFrame {
     }
 
     @FunctionalInterface
-    interface Command { JsonNode execute(Map<String,Object> fields) throws Exception; }
+    interface Command { SavedResponse execute(Map<String,Object> fields) throws Exception; }
 
     void form(String title,String resource,List<String> names,JsonNode row,Command command,Runnable complete) {
         if(names.contains("bank_name")) {
@@ -332,8 +342,7 @@ public final class Window extends JFrame {
         form(title,resource,names,row,command,complete,null);
     }
 
-    private void form(String title,String resource,List<String> names,JsonNode row,Command command,Runnable complete,JsonNode banks) {
-        String requestKey=java.util.UUID.randomUUID().toString();
+    private void form(String title,String resource,List<String> names,JsonNode row,Command command,Runnable complete,List<BankResponse> banks) {
         var dialog=new JDialog(this,title,true);
         var fields=new LinkedHashMap<String,java.util.function.Supplier<String>>();
         var form=new JPanel(new GridBagLayout());
@@ -350,9 +359,9 @@ public final class Window extends JFrame {
                 combo.addItem(new Option("","Chưa cấu hình"));
                 String selected="";
                 for(var bank:banks) {
-                    String shortName=bank.path("shortName").asText();
-                    combo.addItem(new Option(shortName,shortName+" · "+bank.path("bin").asText()));
-                    if(List.of(shortName,bank.path("code").asText(),bank.path("name").asText(),bank.path("bin").asText()).stream().anyMatch(initial::equalsIgnoreCase)) selected=shortName;
+                    String shortName=bank.shortName();
+                    combo.addItem(new Option(shortName,shortName+" · "+bank.bin()));
+                    if(List.of(shortName,bank.code(),bank.name(),bank.bin()).stream().anyMatch(initial::equalsIgnoreCase)) selected=shortName;
                 }
                 if(!initial.isEmpty() && selected.isEmpty()) {combo.addItem(new Option(initial,initial));selected=initial;}
                 for(int i=0;i<combo.getItemCount();i++) if(combo.getItemAt(i).value().equals(selected)) combo.setSelectedIndex(i);
@@ -409,15 +418,10 @@ public final class Window extends JFrame {
                 if(!value.isEmpty()) values.put(name,value);
                 else if(row!=null) values.put(name,null);
             });
-            if(names.contains("visit_on") && names.contains("payment_method")) values.put("request_key",requestKey);
             run(()->command.execute(values),result->{
                 dialog.dispose();
-                if(result.has("provider") && result.has("status")) {
-                    new PaymentCheckout(this,service,result,complete).open();
-                    return;
-                }
                 complete.run();
-                message(result.has("id")?"Đã lưu. Mã "+result.path("id").asText():"Đã thực hiện.");
+                message(result!=null && result.id()!=null?"Đã lưu. Mã "+result.id():"Đã thực hiện.");
             },save);
         });
         var scroll=Theme.scroll(form);

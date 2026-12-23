@@ -2,11 +2,13 @@ package vn.gymapp.client.view;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.awt.*;
-import java.util.LinkedHashMap;
+
 import java.util.List;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import vn.gymapp.client.service.GymService;
+import vn.gymapp.client.dto.request.MembershipRequest;
+import vn.gymapp.client.dto.request.UpgradeRequest;
 
 final class MemberDialogs {
     private final Window window;
@@ -144,14 +146,13 @@ final class MemberDialogs {
             submit.addActionListener(e->{
                 if(payment.getSelectedItem()==null) {window.message("Chọn phương thức thanh toán.");return;}
                 var selected=(PlanOption)planBox.getSelectedItem();
-                var request=new LinkedHashMap<String,Object>();
-                request.put("member_id",member.path("id").asLong());
-                request.put("plan_id",selected.plan().path("id").asLong());
-                request.put("payment_method",payment.getSelectedItem().toString());
-                request.put("request_key",requestKey);
-                if(renewal) request.put("renewed_from_id",member.path("current_membership_id").asLong());
-                if(upgrade) request.put("upgraded_from_id",member.path("current_membership_id").asLong());
-                window.run(()->service.action(upgrade?"/memberships/upgrade":"/memberships",request),result->{
+                long memberId = member.path("id").asLong();
+                long planId = selected.plan().path("id").asLong();
+                long previousId = member.path("current_membership_id").asLong();
+                String method = payment.getSelectedItem().toString();
+                window.run(() -> upgrade
+                        ? service.upgrade(new UpgradeRequest(memberId, planId, method, requestKey, previousId))
+                        : service.membership(new MembershipRequest(memberId, planId, method, requestKey, renewal ? previousId : null)), result->{
                     dialog.dispose();
                     new PaymentCheckout(window,service,result,saved).open();
                 },submit);

@@ -1,6 +1,6 @@
 package vn.gymapp.client.view;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import vn.gymapp.client.dto.response.PaymentResponse;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -19,32 +19,32 @@ final class PaymentCheckout {
     private final JButton close=Theme.button("Đóng",false);
     private final JLabel qrImage=new JLabel();
     private final Timer poll;
-    private JsonNode order;
+    private PaymentResponse order;
     private boolean busy;
     private boolean completed;
     private final boolean cash;
     private final boolean manual;
 
-    PaymentCheckout(Window window,GymService service,JsonNode order,Runnable paid) {
+    PaymentCheckout(Window window,GymService service,PaymentResponse order,Runnable paid) {
         this.window=window;this.service=service;this.order=order;this.paid=paid;
-        cash=order.path("provider").asText().equals("CASH");
-        manual=cash || order.path("provider").asText().equals("BANK_QR");
+        cash=order.provider().equals("CASH");
+        manual=cash || order.provider().equals("BANK_QR");
         dialog=new JDialog(window,cash?"Thu tiền tại quầy":"Chuyển khoản ngân hàng",true);
         dialog.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         var card=Theme.card(new BorderLayout(0,16));
         card.add(Theme.label(cash?"Thanh toán tiền mặt":"Chuyển khoản ngân hàng",23,Font.BOLD,Theme.INK),BorderLayout.NORTH);
         var body=Theme.panel(new BorderLayout(0,12));
         var summary=Theme.panel(new GridLayout(0,1,0,6));
-        summary.add(Theme.label("Đơn thanh toán #"+order.path("id").asText(),13,Font.PLAIN,Theme.MUTED));
-        summary.add(Theme.label(Vietnamese.format("amount_vnd",order.path("amount_vnd")),28,Font.BOLD,Theme.BRAND));
-        if(order.path("credit_amount_vnd").decimalValue().signum()>0)
-            summary.add(Theme.label("Đã khấu trừ "+Vietnamese.format("credit_amount_vnd",order.path("credit_amount_vnd")),13,Font.PLAIN,Theme.MUTED));
-        summary.add(Theme.label("Hạn xác nhận "+Vietnamese.format("expires_at",order.path("expires_at")),12,Font.PLAIN,Theme.MUTED));
+        summary.add(Theme.label("Đơn thanh toán #"+order.id(),13,Font.PLAIN,Theme.MUTED));
+        summary.add(Theme.label(Vietnamese.format("amount_vnd",Vietnamese.node(order.amountVnd())),28,Font.BOLD,Theme.BRAND));
+        if(order.creditAmountVnd()!=null && order.creditAmountVnd().signum()>0)
+            summary.add(Theme.label("Đã khấu trừ "+Vietnamese.format("credit_amount_vnd",Vietnamese.node(order.creditAmountVnd())),13,Font.PLAIN,Theme.MUTED));
+        summary.add(Theme.label("Hạn xác nhận "+Vietnamese.format("expires_at",Vietnamese.node(order.expiresAt())),12,Font.PLAIN,Theme.MUTED));
         body.add(summary,BorderLayout.NORTH);
-        if(!cash && order.hasNonNull("bank_qr")) {
-            var bank=order.path("bank_qr");
+        if(!cash && order.bankQr()!=null) {
+            var bank=order.bankQr();
             var transfer=Theme.panel(new BorderLayout(18,0));
-            qrImage.setIcon(new ImageIcon(QrCodeImages.image(bank.path("payload").asText(),300)));
+            qrImage.setIcon(new ImageIcon(QrCodeImages.image(bank.payload(),300)));
             transfer.add(qrImage,BorderLayout.WEST);
             var details=Theme.panel(new BorderLayout(0,10));
             var bankFields=Theme.panel(new GridBagLayout());
@@ -54,13 +54,18 @@ final class PaymentCheckout {
                 var gc=new GridBagConstraints();gc.gridx=0;gc.gridy=index++;gc.weightx=1;gc.fill=GridBagConstraints.HORIZONTAL;
                 gc.insets=new Insets(2,0,2,0);bankFields.add(label,gc);
                 gc=new GridBagConstraints();gc.gridx=0;gc.gridy=index++;gc.weightx=1;gc.fill=GridBagConstraints.HORIZONTAL;
-                gc.insets=new Insets(0,0,4,0);bankFields.add(text(bank.path(key).asText(),15,Font.BOLD,Theme.INK,2),gc);
+                gc.insets=new Insets(0,0,4,0);bankFields.add(text(switch (key) {
+                    case "bank_name" -> bank.bankName();
+                    case "bank_account_no" -> bank.bankAccountNo();
+                    case "bank_account_holder" -> bank.bankAccountHolder();
+                    default -> bank.content();
+                },15,Font.BOLD,Theme.INK,2),gc);
             }
             details.add(bankFields,BorderLayout.CENTER);
             var copy=Theme.button("Sao chép thông tin",false);
             copy.addActionListener(e->Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new java.awt.datatransfer.StringSelection(
-                    bank.path("bank_name").asText()+"\n"+bank.path("bank_account_no").asText()+"\n"+bank.path("bank_account_holder").asText()+
-                    "\n"+order.path("amount_vnd").asText()+" VND\n"+bank.path("content").asText()),null));
+                    bank.bankName()+"\n"+bank.bankAccountNo()+"\n"+bank.bankAccountHolder()+
+                    "\n"+order.amountVnd()+" VND\n"+bank.content()),null));
             details.add(copy,BorderLayout.SOUTH);transfer.add(details,BorderLayout.CENTER);body.add(transfer,BorderLayout.CENTER);
         }
         var notes=Theme.panel(new BorderLayout(0,5));
@@ -92,37 +97,37 @@ final class PaymentCheckout {
         area.setLineWrap(true);area.setWrapStyleWord(true);area.setEditable(false);area.setRows(rows);return area;
     }
 
-    void open() {update(order);if(completed)return;if(order.path("status").asText().equals("PENDING"))poll.start();dialog.setVisible(true);}
+    void open() {update(order);if(completed)return;if(order.status().equals("PENDING"))poll.start();dialog.setVisible(true);}
 
     private void execute(String action) {
         if(busy || completed)return;busy=true;setControls();
         window.run(()->{
-            try{return service.paymentAction(order.path("id").asLong(),action);}
+            try{return service.paymentAction(order.id(),action);}
             finally{SwingUtilities.invokeLater(()->{busy=false;setControls();});}
         },this::update);
     }
     private void poll() {
         if(busy || completed || !dialog.isShowing())return;busy=true;
         window.run(()->{
-            try{return service.payment(order.path("id").asLong());}
+            try{return service.payment(order.id());}
             catch(Exception e){SwingUtilities.invokeLater(()->{poll.stop();status.setText("Mất kết nối máy chủ. Thử lại khi kết nối được khôi phục.");});throw e;}
             finally{SwingUtilities.invokeLater(()->{busy=false;setControls();});}
         },this::update);
     }
-    private void update(JsonNode value) {
-        if(completed)return;order=value;String state=order.path("status").asText();status.setText(statusLabel(state));
+    private void update(PaymentResponse value) {
+        if(completed)return;order=value;String state=order.status();status.setText(statusLabel(state));
         status.setForeground(state.equals("SUCCEEDED")?Theme.GREEN:state.equals("PENDING")?Theme.MUTED:Theme.AMBER);
         if(state.equals("SUCCEEDED")) {
             completed=true;poll.stop();dialog.dispose();paid.run();
-            if(order.hasNonNull("access_code"))AccessCodeDialog.show(window,"Mã hội viên ngày",order.path("access_code").asText(),
-                    "Vé #"+order.path("day_pass_id").asText()+" · Ngày tập "+Vietnamese.format("visit_on",order.path("visit_on")));
+            if(order.accessCode()!=null)AccessCodeDialog.show(window,"Mã hội viên ngày",order.accessCode(),
+                    "Vé #"+order.dayPassId()+" · Ngày tập "+Vietnamese.format("visit_on",Vietnamese.node(order.visitOn())));
             else window.message("Đã xác nhận nhận tiền và cập nhật gói tập.");return;
         }
         qrImage.setVisible(state.equals("PENDING"));
         if(!state.equals("PENDING"))poll.stop();else if(dialog.isShowing()&&!poll.isRunning())poll.start();setControls();
     }
     private void setControls() {
-        boolean pending=order.path("status").asText().equals("PENDING");close.setEnabled(!busy);cancel.setEnabled(!busy&&pending);
+        boolean pending=order.status().equals("PENDING");close.setEnabled(!busy);cancel.setEnabled(!busy&&pending);
         confirm.setEnabled(!busy&&pending&&manual);
     }
     static String statusLabel(String status) {

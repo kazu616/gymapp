@@ -37,7 +37,7 @@ final class PaymentHistory extends JPanel {
 
     void reload() {
         window.run(service::payments,result->{
-            orders=result;
+            orders=Vietnamese.node(result);
             var model=new DefaultTableModel(columns.stream().map(key->key.equals("status")?"Trạng thái":Vietnamese.label(key)).toArray(),0) {
                 @Override public boolean isCellEditable(int row,int column) { return false; }
             };

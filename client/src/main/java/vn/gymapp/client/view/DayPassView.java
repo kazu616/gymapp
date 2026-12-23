@@ -1,6 +1,6 @@
 package vn.gymapp.client.view;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import vn.gymapp.client.dto.request.DayPassRequest;
 import java.awt.*;
 import java.util.*;
 import javax.swing.*;
@@ -46,9 +46,9 @@ final class DayPassView extends JPanel {
     void ensureLoaded(){if(dirty)reload();}
     private void reload(){
         sell.setEnabled(false);owner.run(service::dayOffer,data->{
-            dirty=false;offer.setText(data.path("plan_name").asText()+"  ·  "+Vietnamese.format("amount_vnd",data.path("amount_vnd")));
-            date.setText("Ngày tập: "+Vietnamese.format("visit_on",data.path("visit_on")));
-            Object selected=method.getSelectedItem();method.removeAllItems();for(var value:data.path("payment_methods"))method.addItem(value.asText());
+            dirty=false;offer.setText(data.planName()+"  ·  "+Vietnamese.format("amount_vnd",Vietnamese.node(data.amountVnd())));
+            date.setText("Ngày tập: "+Vietnamese.format("visit_on",Vietnamese.node(data.visitOn())));
+            Object selected=method.getSelectedItem();method.removeAllItems();for(var value:data.paymentMethods())method.addItem(value);
             if(selected!=null)method.setSelectedItem(selected);sell.setEnabled(method.getItemCount()>0);
         },refresh);
     }
@@ -57,8 +57,8 @@ final class DayPassView extends JPanel {
         if(method.getSelectedItem()==null){owner.message("Chọn phương thức thanh toán.");return;}
         String payment=method.getSelectedItem().toString(),signature=number+"|"+payment;
         if(!signature.equals(lastInput)){requestKey=UUID.randomUUID().toString();lastInput=signature;}
-        var request=Map.<String,Object>of("phone",number,"payment_method",payment,"request_key",requestKey);
-        owner.run(()->service.action("/day-passes",request),order->new PaymentCheckout(owner,service,order,()->{
+        var request = new DayPassRequest(number, payment, requestKey);
+        owner.run(()->service.dayPass(request),order->new PaymentCheckout(owner,service,order,()->{
             requestKey=UUID.randomUUID().toString();lastInput="";phone.setText("");owner.updated();reload();
         }).open(),sell);
     }
