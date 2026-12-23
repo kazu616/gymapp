@@ -6,3 +6,7 @@
 **/.idea
 *.pdf
 *.drawio
+.local
+.run
+tests
+prepare-debug.ps1
