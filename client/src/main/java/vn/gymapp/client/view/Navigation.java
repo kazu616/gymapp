@@ -1,9 +1,14 @@
 package vn.gymapp.client.view;
 
+import java.awt.*;
 import java.awt.CardLayout;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.util.*;
 import javax.swing.*;
+import vn.gymapp.client.view.common.BaseTableView;
+import vn.gymapp.client.view.common.ScreenLifecycle;
+import vn.gymapp.client.view.common.Theme;
 
 final class Navigation {
     private final JPanel sidebar;
@@ -21,14 +26,18 @@ final class Navigation {
     }
 
     void group(String name) {
-        var heading=Theme.label(name,12,Font.BOLD,new java.awt.Color(0xA8B8DB));
+        JLabel heading = Theme.label(name,12,Font.BOLD,new java.awt.Color(0xA8B8DB));
         heading.setBorder(BorderFactory.createEmptyBorder(10,11,5,2));
         heading.setAlignmentX(0);
         sidebar.add(heading);
     }
 
+    void add(BaseTableView screen) {
+        add(screen.title(), screen);
+    }
+
     void add(String name,JPanel screen) {
-        var button=Theme.button(name,Theme.NAV,Theme.NAV_TEXT,null);
+        JButton button = Theme.button(name,Theme.NAV,Theme.NAV_TEXT,null);
         button.setHorizontalAlignment(SwingConstants.LEFT);
         button.setMaximumSize(new Dimension(Integer.MAX_VALUE,36));
         button.setAlignmentX(0);
@@ -45,13 +54,14 @@ final class Navigation {
             button.setForeground(Theme.WHITE);
             title.setText(name);
             layout.show(cards,name);
-            if(screen instanceof CatalogView catalog) catalog.ensureLoaded();
-            if(screen instanceof ReportView report) report.ensureLoaded();
-            if(screen instanceof PaymentHistory payments) payments.reload();
-            if(screen instanceof BranchProfile branch) branch.ensureLoaded();
-            if(screen instanceof DayPassView passes) passes.ensureLoaded();
-            if(screen instanceof WorkAttendanceView attendance)attendance.reload();
+            if (screen instanceof ScreenLifecycle view) view.onOpen();
         });
+    }
+
+    void invalidateData() {
+        for (Component screen : cards.getComponents()) {
+            if (screen instanceof ScreenLifecycle view) view.invalidateData();
+        }
     }
 
     void openFirst() { if(first!=null) first.doClick(0); }

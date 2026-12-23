@@ -2,87 +2,184 @@ package vn.gymapp.client.data;
 
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
-import vn.gymapp.client.dto.request.*;
-import vn.gymapp.client.dto.response.*;
-import retrofit2.Call;
-import retrofit2.http.*;
+import vn.gymapp.client.dto.request.attendance.ScanRequest;
+import vn.gymapp.client.dto.request.auth.BranchSelectionRequest;
+import vn.gymapp.client.dto.request.auth.LoginRequest;
+import vn.gymapp.client.dto.request.payment.DayPassRequest;
+import vn.gymapp.client.dto.request.payment.MembershipRequest;
+import vn.gymapp.client.dto.request.payment.UpgradeRequest;
+import vn.gymapp.client.dto.request.platform.CreateAccountRequest;
+import vn.gymapp.client.dto.request.platform.IssueLicenseRequest;
+import vn.gymapp.client.dto.request.platform.RevokeLicenseRequest;
+import vn.gymapp.client.dto.response.attendance.ScanResponse;
+import vn.gymapp.client.dto.response.attendance.WorkAttendanceResponse;
+import vn.gymapp.client.dto.response.auth.SessionResponse;
+import vn.gymapp.client.dto.response.common.SavedResponse;
+import vn.gymapp.client.dto.response.payment.BankResponse;
+import vn.gymapp.client.dto.response.payment.DayOfferResponse;
+import vn.gymapp.client.dto.response.payment.PaymentResponse;
+import vn.gymapp.client.dto.response.report.EquipmentResponse;
+import vn.gymapp.client.dto.response.report.MonthlyReportResponse;
 
-public interface GymApi {
+public final class GymApi {
+    private final ApiClient apiClient;
 
-    @POST("session")
-    Call<SessionResponse> login(@Body LoginRequest body);
+    public GymApi(ApiClient apiClient) {
+        this.apiClient = apiClient;
+    }
 
-    @POST("session/branch")
-    Call<SessionResponse> selectBranch(@Body BranchSelectionRequest body);
+    public SessionResponse login(LoginRequest request) throws IOException {
+        String path = "session";
+        return apiClient.post(path, request, SessionResponse.class);
+    }
 
-    @DELETE("session")
-    Call<Void> logout();
+    public SessionResponse selectBranch(BranchSelectionRequest request) throws IOException {
+        String path = "session/branch";
+        return apiClient.post(path, request, SessionResponse.class);
+    }
 
-    // Catalog columns depend on the resource and the current user's role.
-    @GET("catalog/{resource}")
-    Call<ArrayNode> list(@Path("resource") String resource, @Query("q") String q, @Query("offset") int offset, @Query("filters") String filters);
+    public void logout() throws IOException {
+        try {
+            apiClient.delete("session");
+        } finally {
+            apiClient.clearSession();
+        }
+    }
 
-    @GET("catalog/{resource}/{id}")
-    Call<ObjectNode> get(@Path("resource") String resource, @Path("id") String id);
+    public ArrayNode list(String resource, String keyword, int offset, String filters) throws IOException {
+        String path = catalogPath(resource) + "?offset=" + offset;
+        if (keyword != null) {
+            path += "&q=" + encodeQueryValue(keyword);
+        }
+        if (filters != null) {
+            path += "&filters=" + encodeQueryValue(filters);
+        }
+        return apiClient.get(path, ArrayNode.class);
+    }
 
-    @POST("catalog/{resource}")
-    Call<SavedResponse> create(@Path("resource") String resource, @Body ObjectNode body);
+    public ObjectNode get(String resource, String identifier) throws IOException {
+        String path = catalogItemPath(resource, identifier);
+        return apiClient.get(path, ObjectNode.class);
+    }
 
-    @PUT("catalog/{resource}/{id}")
-    Call<SavedResponse> update(@Path("resource") String resource, @Path("id") String id, @Body ObjectNode body);
+    public SavedResponse create(String resource, ObjectNode request) throws IOException {
+        String path = catalogPath(resource);
+        return apiClient.post(path, request, SavedResponse.class);
+    }
 
-    @DELETE("catalog/{resource}/{id}")
-    Call<Void> remove(@Path("resource") String resource, @Path("id") String id);
+    public SavedResponse update(String resource, String identifier, ObjectNode request) throws IOException {
+        String path = catalogItemPath(resource, identifier);
+        return apiClient.post(path, request, SavedResponse.class);
+    }
 
-    @POST("platform/tenants/{tenant}/owner")
-    Call<SavedResponse> createOwner(@Path("tenant") String tenant, @Body CreateAccountRequest body);
+    public void remove(String resource, String identifier) throws IOException {
+        String path = catalogItemPath(resource, identifier);
+        apiClient.delete(path);
+    }
 
-    @POST("platform/branches/{branch}/manager")
-    Call<SavedResponse> createManager(@Path("branch") String branch, @Body CreateAccountRequest body);
+    private String catalogPath(String resource) {
+        return "catalog/" + pathSegment(resource);
+    }
 
-    @POST("platform/branches/{branch}/licenses")
-    Call<SavedResponse> issueLicense(@Path("branch") String branch, @Body IssueLicenseRequest body);
+    private String catalogItemPath(String resource, String identifier) {
+        return catalogPath(resource) + "/" + pathSegment(identifier);
+    }
 
-    @POST("platform/licenses/{license}/revoke")
-    Call<Void> revokeLicense(@Path("license") String license, @Body RevokeLicenseRequest body);
+    public SavedResponse createOwner(String tenantId, CreateAccountRequest request) throws IOException {
+        String path = "platform/tenants/" + pathSegment(tenantId) + "/owner";
+        return apiClient.post(path, request, SavedResponse.class);
+    }
 
-    @POST("memberships")
-    Call<PaymentResponse> membership(@Body MembershipRequest body);
+    public SavedResponse createManager(String branchId, CreateAccountRequest request) throws IOException {
+        String path = "platform/branches/" + pathSegment(branchId) + "/manager";
+        return apiClient.post(path, request, SavedResponse.class);
+    }
 
-    @POST("memberships/upgrade")
-    Call<PaymentResponse> upgrade(@Body UpgradeRequest body);
+    public SavedResponse issueLicense(String branchId, IssueLicenseRequest request) throws IOException {
+        String path = "platform/branches/" + pathSegment(branchId) + "/licenses";
+        return apiClient.post(path, request, SavedResponse.class);
+    }
 
-    @POST("day-passes")
-    Call<PaymentResponse> dayPass(@Body DayPassRequest body);
+    public void revokeLicense(String licenseId, RevokeLicenseRequest request) throws IOException {
+        String path = "platform/licenses/" + pathSegment(licenseId) + "/revoke";
+        apiClient.post(path, request, Void.class);
+    }
 
-    @POST("attendance/scan")
-    Call<ScanResponse> scan(@Body ScanRequest body);
+    public PaymentResponse membership(MembershipRequest request) throws IOException {
+        return apiClient.post("memberships", request, PaymentResponse.class);
+    }
 
-    @GET("day-passes/offer")
-    Call<DayOfferResponse> dayOffer();
+    public PaymentResponse upgrade(UpgradeRequest request) throws IOException {
+        return apiClient.post("memberships/upgrade", request, PaymentResponse.class);
+    }
 
-    @GET("reports/month")
-    Call<MonthlyReportResponse> report(@Query("month") String month);
+    public PaymentResponse dayPass(DayPassRequest request) throws IOException {
+        return apiClient.post("day-passes", request, PaymentResponse.class);
+    }
 
-    @GET("reports/equipment")
-    Call<List<EquipmentResponse>> equipment();
+    public DayOfferResponse dayOffer() throws IOException {
+        return apiClient.get("day-passes/offer", DayOfferResponse.class);
+    }
 
-    @GET("banks")
-    Call<List<BankResponse>> banks();
+    public ScanResponse scan(ScanRequest request) throws IOException {
+        return apiClient.post("attendance/scan", request, ScanResponse.class);
+    }
 
-    @GET("payments")
-    Call<List<PaymentResponse>> payments();
+    public WorkAttendanceResponse workAttendance(String month) throws IOException {
+        String path = "me/attendance";
+        if (month != null) {
+            path += "?month=" + encodeQueryValue(month);
+        }
+        return apiClient.get(path, WorkAttendanceResponse.class);
+    }
 
-    @GET("payments/{id}")
-    Call<PaymentResponse> payment(@Path("id") long id);
+    public ScanResponse clock() throws IOException {
+        return apiClient.postWithoutBody("me/attendance/scan", ScanResponse.class);
+    }
 
-    @POST("payments/{id}/{action}")
-    Call<PaymentResponse> paymentAction(@Path("id") long id, @Path("action") String action);
+    public MonthlyReportResponse report(String month) throws IOException {
+        String path = "reports/month?month=" + encodeQueryValue(month);
+        return apiClient.get(path, MonthlyReportResponse.class);
+    }
 
-    @GET("me/attendance")
-    Call<WorkAttendanceResponse> workAttendance(@Query("month") String month);
+    public List<EquipmentResponse> equipment() throws IOException {
+        EquipmentResponse[] equipment = apiClient.get("reports/equipment", EquipmentResponse[].class);
+        return Arrays.asList(equipment);
+    }
 
-    @POST("me/attendance/scan")
-    Call<ScanResponse> clock();
+    public List<BankResponse> banks() throws IOException {
+        BankResponse[] banks = apiClient.get("banks", BankResponse[].class);
+        return Arrays.asList(banks);
+    }
+
+    public List<PaymentResponse> payments() throws IOException {
+        PaymentResponse[] payments = apiClient.get("payments", PaymentResponse[].class);
+        return Arrays.asList(payments);
+    }
+
+    public PaymentResponse payment(long paymentId) throws IOException {
+        String path = "payments/" + paymentId;
+        return apiClient.get(path, PaymentResponse.class);
+    }
+
+    public PaymentResponse paymentAction(long paymentId, String action) throws IOException {
+        String path = "payments/" + paymentId + "/" + pathSegment(action);
+        return apiClient.postWithoutBody(path, PaymentResponse.class);
+    }
+
+    private String encodeQueryValue(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
+
+    private String pathSegment(String value) {
+        if (value == null || !value.matches("[a-zA-Z0-9_-]+")) {
+            throw new IllegalArgumentException("Thành phần đường dẫn không hợp lệ.");
+        }
+        return value;
+    }
 }
