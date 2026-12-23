@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Backend Debug" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="vn.gymapp.backend.Backend" />
+    <module name="backend" />
+    <option name="PROGRAM_PARAMETERS" value="--spring.profiles.active=debug" />
+    <option name="VM_PARAMETERS" value="-Duser.timezone=UTC" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <method v="2"><option name="Make" enabled="true" /></method>
+  </configuration>
+</component>

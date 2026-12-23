@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Swing Debug" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="vn.gymapp.client.Desktop" />
+    <module name="client" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <option name="envFilePaths"><list><option value="$PROJECT_DIR$/.local/client-debug.env" /></list></option>
+    <method v="2"><option name="Make" enabled="true" /></method>
+  </configuration>
+</component>
