@@ -1,0 +1,199 @@
+package vn.gymapp.backend.service;
+
+import java.time.LocalDateTime;
+import java.util.*;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Isolation;
+import vn.gymapp.backend.data.Catalog;
+import vn.gymapp.backend.data.SeedData;
+import static vn.gymapp.backend.data.Catalog.Resource.*;
+
+@Component
+@DependsOnDatabaseInitialization
+public class Bootstrap implements ApplicationRunner {
+    private final Access access;
+    private final Catalog catalog;
+    private final SeedData data;
+    private final Licenses licenses;
+    private final String platformUser;
+    private final String platformPassword;
+    private final boolean demo;
+    private final String demoPassword;
+    private final String demoAdmin;
+    private final String demoGym;
+    private final String demoAdminPassword;
+    private final DemoProfiles profiles;
+    private final DemoOperatingCosts operatingCosts;
+    private final boolean reseedCosts;
+
+    public Bootstrap(Access access,Catalog catalog,SeedData data,Licenses licenses,DemoProfiles profiles,DemoOperatingCosts operatingCosts,
+            @Value("${GYM_PLATFORM_USER}") String platformUser,
+            @Value("${GYM_PLATFORM_PASSWORD}") String platformPassword,
+            @Value("${GYM_DEMO_ENABLED:false}") boolean demo,
+            @Value("${GYM_DEMO_PASSWORD:}") String demoPassword,
+            @Value("${GYM_DEMO_ADMIN_USER:admin}") String demoAdmin,
+            @Value("${GYM_DEMO_GYM_NAME:CITIGYM}") String demoGym,
+            @Value("${GYM_DEMO_ADMIN_PASSWORD:admin}") String demoAdminPassword,
+            @Value("${GYM_DEMO_RESEED_COSTS:false}") boolean reseedCosts) {
+        this.access=access;
+        this.catalog=catalog;
+        this.data=data;
+        this.licenses=licenses;
+        this.platformUser=platformUser;
+        this.platformPassword=platformPassword;
+        this.demo=demo;
+        this.demoPassword=demoPassword;
+        this.demoAdmin=demoAdmin;
+        this.demoGym=demoGym;
+        this.demoAdminPassword=demoAdminPassword;
+        this.profiles=profiles;
+        this.operatingCosts=operatingCosts;
+        this.reseedCosts=reseedCosts;
+    }
+
+    @Override
+    @Transactional(isolation=Isolation.READ_COMMITTED)
+    public void run(ApplicationArguments args) {
+        if(platformUser.isBlank()) throw Problem.invalid("Cần cấu hình tên đăng nhập platform.");
+        var existing=data.user(platformUser);
+        if(existing==null) catalog.create(STAFF,null,Map.of("full_name","Quản trị nền tảng","role","PLATFORM_ADMIN",
+                "username",platformUser,"password_hash",demo?access.hashDemo(platformPassword):access.hash(platformPassword)));
+        else if(!"PLATFORM_ADMIN".equals(existing.get("role"))) throw Problem.conflict("Tên đăng nhập platform đã được dùng.");
+        if(!demo) return;
+        var now=access.now();
+        if(demoAdmin.isBlank() || demoGym.isBlank()) throw Problem.invalid("Cần cấu hình tên tài khoản và phòng gym demo.");
+        seedTenant("DEMO",demoGym,"citigym-owner",demoAdmin,"demo-","DEMO",0,new String[][]{
+            {"Thành Thái","52 Thành Thái, Phường Hòa Hưng, Thành phố Hồ Chí Minh"},
+            {"Phổ Quang","119 Phổ Quang, Phường Đức Nhuận, Thành phố Hồ Chí Minh"},
+            {"Bến Vân Đồn","34-35 Bến Vân Đồn, Phường Xóm Chiếu, Thành phố Hồ Chí Minh"}
+        },now);
+        seedTenant("TIGER","TIGER GYM","tiger-owner","tiger-admin","tiger-","TIGER",3,new String[][]{
+            {"Thủ Đức","Phường Thủ Đức, Thành phố Hồ Chí Minh"},
+            {"Bình Thạnh","Phường Bình Thạnh, Thành phố Hồ Chí Minh"},
+            {"Gò Vấp","Phường Gò Vấp, Thành phố Hồ Chí Minh"},
+            {"Tân Phú","Phường Tân Phú, Thành phố Hồ Chí Minh"}
+        },now);
+    }
+
+    private void seedTenant(String code,String gym,String ownerUsername,String managerBase,String staffBase,
+            String branchCode,int profileBase,String[][] branches,LocalDateTime now) {
+        var owner=profiles.staff(600+profileBase,null,now.toLocalDate(),now.toLocalDate().minusYears(1));
+        var existing=data.tenant(code);
+        long tenant=existing==null?(long)catalog.create(TENANT,null,Map.of("code",code,"legal_name",gym,
+                "representative_name",owner.get("full_name"),"representative_phone",owner.get("phone"),
+                "representative_email",owner.get("email"))):Inputs.number(existing,"id");
+        if(data.user(ownerUsername)==null) {
+            owner.putAll(Map.of("tenant_id",tenant,"role","TENANT_ADMIN","username",ownerUsername,"password_hash",access.hashDemo(demoPassword)));
+            catalog.create(STAFF,null,owner);
+        }
+        for(int index=0;index<branches.length;index++) {
+            String codeValue=branchCode+"%02d".formatted(index+1);
+            String manager=index==0?managerBase:managerBase+"-b"+(index+1);
+            String staff=index==0?staffBase:staffBase+"b"+(index+1)+"-";
+            var existingBranch=data.branch(tenant,codeValue);
+            if(existingBranch==null)
+                seedBranch(tenant,codeValue,gym,branches[index][0],branches[index][1],profileBase+index,manager,staff,now);
+            else if(reseedCosts)operatingCosts.seed(Inputs.number(existingBranch,"id"),profileBase+index,manager,now);
+        }
+    }
+
+    private void seedBranch(long tenant,String code,String gym,String name,String address,int index,
+            String managerUsername,String staffPrefix,LocalDateTime now) {
+        var today=now.toLocalDate();
+        var opened=today.minusYears(1).minusDays(index*15L);
+        int profileOffset=index*2000;
+        int staffOffset=index*7;
+        long branch=(long)catalog.create(BRANCH,null,Map.of("tenant_id",tenant,"code",code,"name",gym+" - "+name,
+                "address",address,
+                "opened_on",opened,"opens_at","05:00","closes_at","21:00","payment_methods","CASH,TRANSFER"));
+        licenses.issue(branch,now,Map.of("starts_at",now.toLocalDate().atStartOfDay(),"expires_at",now.plusYears(1),
+                "amount_vnd",1_200_000+index*200_000,"payment_method","TRANSFER"));
+
+        String password=access.hashDemo(demoPassword);
+        var manager=profiles.staff(staffOffset+1,null,today,opened);
+        manager.putAll(Map.of("role","BRANCH_ADMIN","username",managerUsername,"monthly_salary_vnd",12_000_000,"password_hash",access.hashDemo(demoAdminPassword)));
+        catalog.create(STAFF,branch,manager);
+        long[] coaches=new long[4];
+        for(int i=0;i<coaches.length;i++) {
+            var coach=profiles.staff(staffOffset+i+2,i<2,today,opened);
+            coach.putAll(Map.of("role","PT","monthly_salary_vnd",8_000_000,
+                    "username",staffPrefix+"pt"+(i+1),"password_hash",password));
+            coaches[i]=(long)catalog.create(STAFF,branch,coach);
+        }
+        for(int i=0;i<2;i++) {
+            var attendant=profiles.staff(staffOffset+i+6,null,today,opened);
+            attendant.putAll(Map.of("role","ATTENDANT",
+                "monthly_salary_vnd",5_000_000,"username",staffPrefix+"desk"+(i+1),"password_hash",password,
+                "shift_starts_at",i==0?"05:00":"13:00","shift_ends_at",i==0?"13:00":"21:00"));
+            catalog.create(STAFF,branch,attendant);
+        }
+
+        String[] names={"Tập luyện","Gửi đồ","Giữ xe","Xông hơi","Bể bơi"};
+        var services=new ArrayList<Long>();
+        for(int i=0;i<names.length;i++)
+            services.add((long)catalog.create(SERVICE,branch,Map.of("code","DV"+(i+1),"name",names[i])));
+        int[] months={1,1,3,6,12};
+        int[] fees={60_000,350_000,900_000,1_650_000,3_000_000};
+        for(int i=0;i<fees.length;i++) fees[i]=fees[i]*(100+index*10)/100;
+        long[] plans=new long[months.length];
+        for(int i=0;i<plans.length;i++) {
+            plans[i]=(long)catalog.create(PLAN,branch,Map.of("code","GT"+i,"name",i==0?"Gói 1 ngày":i==4?"Gói 1 năm":"Gói "+months[i]+" tháng",
+                    "kind",i==0?"DAY_PASS":"MEMBERSHIP","duration_value",months[i],"duration_unit",i==0?"DAY":"MONTH",
+                    "access_windows",i==2?"AM":i==3?"PM":"ALL_DAY","list_price_vnd",fees[i]));
+            catalog.replaceServices(branch,plans[i],services.subList(0,i+1));
+        }
+        for(int i=0;i<2000;i++) {
+            String phone="+8490%07d".formatted(profileOffset+i);
+            var person=profiles.member(profileOffset+i+1,today);
+            person.putAll(Map.of("phone_e164",phone,"coach_staff_id",coaches[i%4]));
+            long member=(long)catalog.create(MEMBER,branch,person);
+            int plan=i<1000?1+i%4:1+i%3;
+            LocalDateTime starts=i<1000?now.toLocalDate().minusDays(i%(28*months[plan])).atStartOfDay()
+                    :now.toLocalDate().minusDays(36+i%(320-31*months[plan])).minusMonths(months[plan]-1).atStartOfDay();
+            var ends=starts.plusMonths(months[plan]);
+            byte[] phoneKey=access.phoneKey(branch,phone);
+            if(i%8==0) catalog.create(DAY_PASS,branch,Map.of("plan_id",plans[0],"nfc_uid","VE"+(i+1),
+                    "visit_on",starts.toLocalDate().minusDays(3),"paid_at",starts.minusDays(3),"paid_amount_vnd",fees[0],
+                    "payment_method","CASH","guest_phone_key",phoneKey));
+            var fields=new LinkedHashMap<String,Object>();
+            fields.put("plan_id",plans[plan]);
+            fields.put("member_id",member);
+            fields.put("buyer_phone_key",phoneKey);
+            fields.put("starts_at",starts);
+            fields.put("ends_at",ends);
+            fields.put("paid_at",starts);
+            fields.put("paid_amount_vnd",fees[plan]);
+            fields.put("payment_method","TRANSFER");
+            if(i%10==0 && i%8!=0 && starts.minusMonths(months[plan]).isAfter(now.minusYears(1))) {
+                var previous=new LinkedHashMap<>(fields);
+                previous.put("starts_at",starts.minusMonths(months[plan]));
+                previous.put("paid_at",starts.minusMonths(months[plan]));
+                previous.put("ends_at",starts);
+                fields.put("renewed_from_id",catalog.create(MEMBERSHIP,branch,previous));
+            }
+            long membership=(long)catalog.create(MEMBERSHIP,branch,fields);
+            if(i%4==0 && starts.plusHours(6).isBefore(now)) catalog.create(ATTENDANCE,branch,Map.of("membership_id",membership,
+                    "nfc_uid",Long.toString(member),"checked_in_at",starts.plusHours(6),"checked_out_at",starts.plusHours(7)));
+            if(i%100==99)data.flushAndClear();
+        }
+        for(int i=1;i<=12;i++) {
+            var month=now.toLocalDate().withDayOfMonth(1).minusMonths(i);
+            catalog.create(DAY_PASS,branch,Map.of("plan_id",plans[0],"nfc_uid","LE"+i,"visit_on",month.plusDays(4),
+                    "paid_at",month.plusDays(4).atTime(8,0),"paid_amount_vnd",fees[0],"payment_method","CASH"));
+        }
+        for(int i=1;i<=8;i++) {
+            var machine=profiles.equipment(i,opened);
+            machine.putAll(Map.of("asset_code","M00"+i,"status","ACTIVE"));
+            long equipment=(long)catalog.create(EQUIPMENT,branch,machine);
+            if(i%2==0) catalog.create(REPAIR,branch,Map.of("equipment_id",equipment,"started_at",now.minusMonths(i).minusDays(1),
+                    "finished_at",now.minusMonths(i),"cost_vnd",350_000,"note","Bảo dưỡng định kỳ"));
+        }
+        operatingCosts.seed(branch,index,managerUsername,now);
+        data.flushAndClear();
+    }
+}

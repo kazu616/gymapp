@@ -1,0 +1,78 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?set MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER:?set MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", 'mysql --protocol=TCP -h 127.0.0.1 -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" "$$MYSQL_DATABASE" -e "SELECT 1" >/dev/null 2>&1']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/${MYSQL_DATABASE}?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
+      SPRING_SQL_INIT_MODE: always
+      GYM_JPA_DDL_AUTO: ${GYM_JPA_DDL_AUTO:-none}
+      GYM_JPA_OPEN_IN_VIEW: ${GYM_JPA_OPEN_IN_VIEW:-false}
+      GYM_JPA_JDBC_TIME_ZONE: ${GYM_JPA_JDBC_TIME_ZONE:-UTC}
+      GYM_JPA_BATCH_SIZE: ${GYM_JPA_BATCH_SIZE:-50}
+      SERVER_PORT: 8080
+      SERVER_SERVLET_SESSION_TIMEOUT: ${GYM_SESSION_TIMEOUT}
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: ${GYM_SECURE_COOKIE}
+      SERVER_SERVLET_SESSION_COOKIE_SAME_SITE: Strict
+      GYM_TIME_ZONE: ${GYM_TIME_ZONE}
+      GYM_NFC_DEBOUNCE_MS: ${GYM_NFC_DEBOUNCE_MS}
+      GYM_PHONE_HMAC_KEY: ${GYM_PHONE_HMAC_KEY}
+      GYM_PLATFORM_USER: ${GYM_PLATFORM_USER}
+      GYM_PLATFORM_PASSWORD: ${GYM_PLATFORM_PASSWORD}
+      GYM_DEMO_ENABLED: ${GYM_DEMO_ENABLED}
+      GYM_DEMO_RESEED_COSTS: ${GYM_DEMO_RESEED_COSTS:-false}
+      GYM_DEMO_ADMIN_USER: ${GYM_DEMO_ADMIN_USER:-admin}
+      GYM_DEMO_ADMIN_PASSWORD: ${GYM_DEMO_ADMIN_PASSWORD:-admin}
+      GYM_DEMO_GYM_NAME: ${GYM_DEMO_GYM_NAME:-CITIGYM}
+      GYM_DEMO_PASSWORD: ${GYM_DEMO_PASSWORD}
+      GYM_LICENSE_PRIVATE_KEY: ${GYM_LICENSE_PRIVATE_KEY:-}
+      GYM_LICENSE_PUBLIC_KEY: ${GYM_LICENSE_PUBLIC_KEY:-}
+      GYM_DEMO_KEY_DIRECTORY: /data
+      GYM_PAYMENT_TTL_MINUTES: ${GYM_PAYMENT_TTL_MINUTES:-15}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - demo-keys:/data
+    ports:
+      - "${GYM_API_BIND}:${GYM_API_PORT}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: ${GYM_BACKEND_HEALTH_RETRIES:-180}
+  client:
+    profiles: [desktop]
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    environment:
+      GYM_CLIENT_API_URL: ${GYM_CLIENT_API_URL}
+      GYM_CLIENT_TIMEOUT_SECONDS: ${GYM_CLIENT_TIMEOUT_SECONDS}
+      DISPLAY: ${GYM_DISPLAY}
+      GYM_DISPLAY_SIZE: ${GYM_DISPLAY_SIZE}
+      GYM_VNC_PASSWORD: ${GYM_VNC_PASSWORD}
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${GYM_VNC_BIND}:${GYM_VNC_PORT}:5900"
+volumes:
+  mysql-data:
+  demo-keys:

@@ -1,0 +1,22 @@
+.env
+.env.*
+!.env.example
+**/target/
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+*.log
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+/backups/
+/docs/Tai-khoan-seed-GymApp.docx
+/Hướng dẫn bài tập lớn.pdf
+.DS_Store
+Thumbs.db
+Desktop.ini
