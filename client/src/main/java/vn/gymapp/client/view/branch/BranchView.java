@@ -30,6 +30,6 @@ public final class BranchView extends BaseTableView {
 
     @Override
     protected void configureColumns(List<String> columns) {
-        columns.remove("tenant_id");
+        if (columns.remove("tenant_name")) columns.add(2, "tenant_name");
     }
 }

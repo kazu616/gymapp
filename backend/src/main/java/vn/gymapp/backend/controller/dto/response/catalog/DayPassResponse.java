@@ -10,6 +10,8 @@ public record DayPassResponse(
         @JsonProperty("branch_id") Long branchId,
         @JsonProperty("plan_id") Long planId,
         @JsonProperty("nfc_uid") String nfcUid,
+        @JsonProperty("plan_code") String planCode,
+        @JsonProperty("plan_name") String planName,
         @JsonProperty("visit_on") LocalDate visitOn,
         @JsonProperty("paid_at") LocalDateTime paidAt,
         @JsonProperty("paid_amount_vnd") BigDecimal paidAmountVnd,

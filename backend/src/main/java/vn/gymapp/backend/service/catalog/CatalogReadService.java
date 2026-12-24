@@ -52,6 +52,7 @@ public class CatalogReadService {
         MembershipLookup membershipLookup = resource==MEMBER?members.membershipLookup(branch,now):null;
         List<Map<String, Object>> candidates = user.tenantAdmin() && Set.of(TENANT,BRANCH,LICENSE).contains(resource)
                 ?catalog.tenantRows(resource,access.tenant(user)):catalog.rows(resource,branch);
+        if (resource == REPAIR || resource == DAY_PASS) addReferenceCodes(resource, branch, candidates);
         if(resource==BRANCH)for(Map<String, Object> row:candidates)
             row.put("tenant_name",catalogAccess.find(TENANT,null,number(row,"tenant_id")).get("legal_name"));
         if(resource==LICENSE)for(Map<String, Object> row:candidates)
@@ -59,6 +60,7 @@ public class CatalogReadService {
         if(user.coach() && resource==MEMBER)candidates=candidates.stream()
                 .filter(row->Objects.equals(row.get("coach_staff_id"),user.id())).toList();
         for(Map<String, Object> row:candidates) {
+            if (resource == MEMBER && !user.coach()) row.put("access_code", row.get("id").toString());
             if(membershipLookup!=null)row.putAll(membershipLookup.filterFields(number(row,"id")));
             if(resource==STAFF)row.put("access_code","NV"+row.get("id"));
         }
@@ -76,12 +78,28 @@ public class CatalogReadService {
         return rows;
     }
 
+    private void addReferenceCodes(Resource resource, long branch, List<Map<String, Object>> rows) {
+        if (rows.isEmpty()) return;
+        boolean repair = resource == REPAIR;
+        Map<Long, Map<String, Object>> references = new HashMap<>();
+        for (Map<String, Object> item : catalog.rows(repair ? EQUIPMENT : PLAN, branch)) {
+            references.put(number(item, "id"), item);
+        }
+        for (Map<String, Object> row : rows) {
+            Map<String, Object> item = references.get(number(row, repair ? "equipment_id" : "plan_id"));
+            if (item == null) continue;
+            row.put(repair ? "asset_code" : "plan_code", item.get(repair ? "asset_code" : "code"));
+            row.put(repair ? "equipment_name" : "plan_name", item.get("name"));
+        }
+    }
+
     @Transactional(readOnly=true)
     public Map<String,Object> get(SessionUser user, Resource resource,Object key) {
         Long branch=catalogAccess.readScope(user,resource);
         if(resource==BRANCH && branch!=null && id(Map.of("id",key),"id")!=branch) throw Problem.forbidden();
         LinkedHashMap<String, Object> row = new LinkedHashMap<>(catalogAccess.find(resource,branch,key));
         catalogAccess.verifyTenantResource(user,resource,row);
+        if (resource == REPAIR || resource == DAY_PASS) addReferenceCodes(resource, branch, List.of(row));
         if(user.coach() && resource==MEMBER && !Objects.equals(row.get("coach_staff_id"),user.id()))
             throw Problem.missing("Không tìm thấy học viên trong danh sách phụ trách.");
         if(resource==MEMBER) {

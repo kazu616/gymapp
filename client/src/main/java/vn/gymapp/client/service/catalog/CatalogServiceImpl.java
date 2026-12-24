@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import vn.gymapp.client.model.dto.response.catalog.CostDefaultsResponse;
 import vn.gymapp.client.model.dto.response.common.SavedResponse;
 import vn.gymapp.client.repository.CatalogRepository;
 
@@ -16,6 +17,11 @@ public final class CatalogServiceImpl implements CatalogService {
 
     public CatalogServiceImpl(CatalogRepository repository) {
         this.repository = repository;
+    }
+
+    @Override
+    public CostDefaultsResponse costDefaults() throws IOException {
+        return repository.costDefaults();
     }
 
     @Override

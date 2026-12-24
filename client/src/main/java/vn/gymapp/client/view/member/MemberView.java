@@ -69,7 +69,8 @@ public final class MemberView extends BaseTableView {
     @Override
     protected void configureColumns(List<String> columns) {
         columns.clear();
-        columns.addAll(List.of("id", "full_name", "phone_e164", "plan_name", "plan_ends_at", "membership_status", "is_active"));
+        if (!window.user().coach()) columns.add("access_code");
+        columns.addAll(List.of("full_name", "phone_e164", "plan_name", "plan_ends_at", "membership_status", "is_active"));
     }
 
     private void showDetails() {

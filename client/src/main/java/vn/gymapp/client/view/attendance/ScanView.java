@@ -36,7 +36,7 @@ public final class ScanView extends JPanel {
                     case CHECK_OUT -> "Đã ghi giờ ra";
                     default -> "Đã bỏ qua lần đọc trùng";
                 };
-                result.setText(message+"  ·  Mã lượt "+response.id());
+                result.setText(message+"  ·  Mã ra vào "+code);
                 result.setForeground(action == ScanAction.IGNORED?Theme.AMBER:Theme.GREEN);
                 input.setText("");
                 input.requestFocusInWindow();

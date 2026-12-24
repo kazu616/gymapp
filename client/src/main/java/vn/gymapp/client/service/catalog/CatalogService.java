@@ -4,9 +4,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import vn.gymapp.client.model.dto.response.catalog.CostDefaultsResponse;
 import vn.gymapp.client.model.dto.response.common.SavedResponse;
 
 public interface CatalogService {
+    CostDefaultsResponse costDefaults() throws IOException;
+
     JsonNode list(String resource, String keyword, int offset) throws IOException;
 
     JsonNode list(String resource, String keyword, int offset, List<Map<String, String>> filters) throws IOException;

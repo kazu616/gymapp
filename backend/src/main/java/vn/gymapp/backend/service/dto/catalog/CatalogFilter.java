@@ -14,7 +14,9 @@ public record CatalogFilter(String field, FilterOperator operator, String value,
         HashSet<String> allowed = new HashSet<>(resource.fields);
         allowed.add(resource.key());
         if(resource.scoped()) allowed.add("branch_id");
-        if(resource==Resource.MEMBER) allowed.addAll(List.of("plan_name","plan_ends_at","membership_status"));
+        if(resource==Resource.MEMBER) allowed.addAll(List.of("access_code","plan_name","plan_ends_at","membership_status"));
+        if(resource==Resource.REPAIR) allowed.addAll(List.of("asset_code","equipment_name"));
+        if(resource==Resource.DAY_PASS) allowed.addAll(List.of("plan_code","plan_name"));
         if(resource==Resource.STAFF) allowed.addAll(List.of("managed_members","access_code"));
         if(resource==Resource.BRANCH)allowed.add("tenant_name");
         if(resource==Resource.LICENSE)allowed.add("branch_name");

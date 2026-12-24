@@ -1,6 +1,7 @@
 package vn.gymapp.client.model.dto.response.payment;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.annotation.JsonNaming;
 import java.math.BigDecimal;
@@ -29,4 +30,14 @@ public record PaymentResponse(
         String providerTransactionNo,
         BankQrResponse bankQr,
         String accessCode,
-        String visitOn) {}
+        String visitOn) {
+    @JsonProperty("order_code")
+    public String orderCode() {
+        return "GYM" + id;
+    }
+
+    @JsonProperty("member_code")
+    public String memberCode() {
+        return memberId == null ? accessCode : memberId.toString();
+    }
+}

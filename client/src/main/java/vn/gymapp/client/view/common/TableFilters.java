@@ -73,7 +73,8 @@ public final class TableFilters {
             } else {
                 List<String> values = options(page,field);
                 if(values.isEmpty()) {
-                    text=Theme.input(new JTextField(saved.getOrDefault("value",""),20));
+                    String initial = saved.getOrDefault("value", "");
+                    text = Theme.input(SalaryField.supports(field) ? new SalaryField(initial) : new JTextField(initial, 20));
                     text.setToolTipText("Nhập nội dung cần tìm; để trống để bỏ qua");control=text;
                 } else {
                     choice=Theme.input(new JComboBox<Option>());choice.addItem(new Option("","Tất cả"));
@@ -96,7 +97,11 @@ public final class TableFilters {
                 return Map.of("field",field,"operator",first.isEmpty()?"lte":last.isEmpty()?"gte":"between",
                         "value",first.isEmpty()?last:first,"end",last);
             }
-            String value=text!=null?text.getText().strip():((Option)choice.getSelectedItem()).value();if(value.isEmpty())return null;
+            String value;
+            if (text instanceof SalaryField salary) value = salary.amount();
+            else if (text != null) value = text.getText().strip();
+            else value = ((Option)choice.getSelectedItem()).value();
+            if (value.isEmpty()) return null;
             if(value.equals("__EMPTY__"))return Map.of("field",field,"operator","empty","value","","end","");
             boolean list=field.equals("payment_methods")||field.equals("access_windows");
             return Map.of("field",field,"operator",choice!=null&&!list?"eq":"contains","value",value,"end","");

@@ -172,7 +172,8 @@ public abstract class BaseTableView extends JPanel implements ScreenLifecycle {
         if(!rows.isEmpty()) {
             columns.clear();
             rows.get(0).fieldNames().forEachRemaining(columns::add);
-            if (!window.user().platform()) columns.remove("branch_id");
+            // Keep keys in displayedRows for commands, never in the table or its filters.
+            columns.removeIf(field -> field.equals("id") || field.endsWith("_id") || field.equals("service_ids"));
             configureColumns(columns);
         }
         columns.forEach(key->model.addColumn(Vietnamese.label(resource,key)));
@@ -198,7 +199,9 @@ public abstract class BaseTableView extends JPanel implements ScreenLifecycle {
             int bodyWidth=switch(key) {
                 case "name","full_name","legal_name","description","email","note","payment_methods" -> 212;
                 case "is_active","status" -> 164;
-                case "license_uuid" -> 295;
+                case "role","monthly_salary_vnd" -> 160;
+                case "license_uuid" -> 355;
+                case "branch_name","tenant_name","equipment_name","plan_name" -> 215;
                 default -> key.endsWith("_at")?175:120;
             };
             int headerWidth=table.getFontMetrics(Theme.font(13,Font.BOLD)).stringWidth(model.getColumnName(i))+52;
@@ -241,8 +244,12 @@ public abstract class BaseTableView extends JPanel implements ScreenLifecycle {
 
     protected final void addCreateButton() {
         JButton create = Theme.button("Thêm mới", true);
-        create.addActionListener(event -> edit(false));
+        create.addActionListener(event -> openCreateForm(create));
         buttons.add(create);
+    }
+
+    protected void openCreateForm(JButton create) {
+        edit(false);
     }
 
     protected final void addEditButton() {
@@ -274,7 +281,7 @@ public abstract class BaseTableView extends JPanel implements ScreenLifecycle {
         else showForm(null,null);
     }
 
-    private void showForm(String id,JsonNode data) {
+    protected final void showForm(String id,JsonNode data) {
         List<String> fields = formFields(id != null);
         window.forms().open((id==null?"Thêm ":"Sửa ")+title,resource,fields,data,form->{
             prepareSubmission(form, id != null);
@@ -284,7 +291,7 @@ public abstract class BaseTableView extends JPanel implements ScreenLifecycle {
 
     protected final void remove() {
         String id=selected();
-        if(id==null || JOptionPane.showConfirmDialog(window,"Xác nhận xóa hoặc ngừng bản ghi "+id+"?",
+        if(id==null || JOptionPane.showConfirmDialog(window,"Xác nhận xóa hoặc ngừng bản ghi đang chọn?",
                 title,JOptionPane.OK_CANCEL_OPTION)!=JOptionPane.OK_OPTION) return;
         window.run(()->catalogService.remove(resource,id),x->{window.updated(); reload();});
     }

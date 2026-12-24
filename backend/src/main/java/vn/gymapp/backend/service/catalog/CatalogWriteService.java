@@ -11,6 +11,7 @@ import vn.gymapp.backend.model.SessionUser;
 import vn.gymapp.backend.model.enums.Resource;
 import vn.gymapp.backend.service.account.AccessService;
 import vn.gymapp.backend.service.account.AccountService;
+import vn.gymapp.backend.service.branch.BranchCostService;
 import vn.gymapp.backend.service.branch.BranchValidationService;
 import vn.gymapp.backend.service.equipment.EquipmentService;
 import vn.gymapp.backend.service.membership.MemberService;
@@ -26,6 +27,7 @@ public class CatalogWriteService {
     private final MemberService members;
     private final AccountService accounts;
     private final BranchValidationService branches;
+    private final BranchCostService costs;
     private final TrainingPlanService plans;
     private final EquipmentService equipment;
 
@@ -37,6 +39,7 @@ public class CatalogWriteService {
             MemberService members,
             AccountService accounts,
             BranchValidationService branches,
+            BranchCostService costs,
             TrainingPlanService plans,
             EquipmentService equipment) {
         this.catalogAccess = catalogAccess;
@@ -46,6 +49,7 @@ public class CatalogWriteService {
         this.members = members;
         this.accounts = accounts;
         this.branches = branches;
+        this.costs = costs;
         this.plans = plans;
         this.equipment = equipment;
     }
@@ -75,6 +79,7 @@ public class CatalogWriteService {
         }
         if(user.tenantAdmin() && resource==TENANT)changes.keySet().removeAll(Set.of("code","is_active"));
         if (changes.isEmpty() && key==null) throw Problem.invalid("Cần nhập dữ liệu.");
+        if (resource == COST && key == null) costs.prepareNewCost(branch, changes);
         LinkedHashMap<String, Object> merged = new LinkedHashMap<>(previous);
         merged.putAll(changes);
 

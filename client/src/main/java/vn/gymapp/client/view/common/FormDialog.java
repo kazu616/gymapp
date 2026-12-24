@@ -2,6 +2,8 @@ package vn.gymapp.client.view.common;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.awt.*;
+import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.*;
 import java.util.List;
 import java.util.function.Supplier;
@@ -9,13 +11,17 @@ import javax.swing.*;
 import vn.gymapp.client.model.dto.response.common.SavedResponse;
 import vn.gymapp.client.model.dto.response.payment.BankResponse;
 import vn.gymapp.client.service.payment.PaymentService;
+import vn.gymapp.client.service.catalog.CatalogService;
 import vn.gymapp.client.view.Window;
 
 public final class FormDialog {
     private final Window window;
     private final PaymentService paymentService;
 
-    public FormDialog(Window window, PaymentService paymentService) {
+    private final CatalogService catalog;
+
+    public FormDialog(Window window, PaymentService paymentService, CatalogService catalog) {
+        this.catalog = catalog;
         this.window = window;
         this.paymentService = paymentService;
     }
@@ -24,13 +30,19 @@ public final class FormDialog {
     public interface Command { SavedResponse execute(Map<String,Object> fields) throws Exception; }
 
     public void open(String title,String resource,List<String> names,JsonNode row,Command command,Runnable complete) {
-        if(names.contains("bank_name")) {
-            window.run(paymentService::banks,banks->showDialog(title,resource,names,row,command,complete,banks));return;
+        if(names.contains("bank_name") || names.stream().anyMatch(ReferenceFields::supports)) {
+            boolean manager = window.user().manager();
+            window.run(() -> new FormOptions(names.contains("bank_name") ? paymentService.banks() : List.of(),
+                    ReferenceFields.load(catalog, names, manager)),
+                    options -> showDialog(title,resource,names,row,command,complete,options));
+            return;
         }
-        showDialog(title,resource,names,row,command,complete,null);
+        showDialog(title,resource,names,row,command,complete,new FormOptions(List.of(), Map.of()));
     }
 
-    private void showDialog(String title,String resource,List<String> names,JsonNode row,Command command,Runnable complete,List<BankResponse> banks) {
+    private record FormOptions(List<BankResponse> banks, Map<String,List<JsonNode>> references) {}
+
+    private void showDialog(String title,String resource,List<String> names,JsonNode row,Command command,Runnable complete,FormOptions options) {
         JDialog dialog = new JDialog(window,title,true);
         LinkedHashMap<String, Supplier<String>> fields = new LinkedHashMap<String,java.util.function.Supplier<String>>();
         JPanel form = new JPanel(new GridBagLayout());
@@ -38,9 +50,14 @@ public final class FormDialog {
         form.setBorder(BorderFactory.createEmptyBorder(16,20,16,20));
         int index=0;
         for(String name:names) {
-            String initial=row==null?"":Vietnamese.raw(row.path(name));
+            JsonNode value = row == null ? null : row.path(name);
+            String initial = value != null && value.isNumber()
+                    ? value.decimalValue().toPlainString()
+                    : Vietnamese.raw(value);
             if(name.equals("is_active") && !initial.isEmpty()) initial=Boolean.toString(row.path(name).asBoolean());
-            JComponent editor = createEditor(name, initial, banks, fields);
+            JComponent editor = ReferenceFields.supports(name)
+                    ? ReferenceFields.editor(name, initial, options.references().get(name), fields)
+                    : createEditor(name, initial, options.banks(), fields);
             addField(form, resource, name, editor, index++);
         }
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT,10,12));
@@ -55,12 +72,16 @@ public final class FormDialog {
             fields.forEach((name,read)->{
                 String value=read.get();
                 if(!value.isEmpty()) values.put(name,value);
-                else if(row!=null) values.put(name,null);
+                else if(row!=null && row.has(name)) values.put(name,null);
             });
             window.run(()->command.execute(values),result->{
                 dialog.dispose();
                 complete.run();
-                window.message(result!=null && result.id()!=null?"Đã lưu. Mã "+result.id():"Đã thực hiện.");
+                if ("staff".equals(resource)) {
+                    window.message("Đã lưu thông tin nhân viên.");
+                } else {
+                    window.message("Đã thực hiện.");
+                }
             },save);
         });
         JScrollPane scroll = Theme.scroll(form);
@@ -81,6 +102,18 @@ public final class FormDialog {
 
     private JComponent createEditor(String name, String initial, List<BankResponse> banks,
                                     Map<String, java.util.function.Supplier<String>> fields) {
+        if (SalaryField.supports(name)) {
+            SalaryField salary = Theme.input(new SalaryField(initial));
+            fields.put(name, salary::amount);
+            return salary;
+        }
+        if (name.equals("period_month")) {
+            YearMonth month = initial.isBlank() ? YearMonth.now() : YearMonth.from(LocalDate.parse(initial));
+            MonthPicker picker = new MonthPicker(month);
+            picker.button().setToolTipText("Chọn tháng ghi nhận chi phí");
+            fields.put(name, () -> picker.value().atDay(1).toString());
+            return picker.button();
+        }
         List<String> options = Vietnamese.options(name);
         JComponent editor;
         if(name.equals("bank_name") && banks!=null) {
@@ -128,7 +161,7 @@ public final class FormDialog {
         right.weightx=1;
         right.fill=GridBagConstraints.HORIZONTAL;
         right.insets=new Insets(5,0,5,0);
-        String hint=Vietnamese.hint(name);
+        String hint = name.equals("period_month") ? "" : Vietnamese.hint(name);
         if(hint.isEmpty()) form.add(editor,right);
         else {
             JPanel group = Theme.panel(new BorderLayout(0,4));

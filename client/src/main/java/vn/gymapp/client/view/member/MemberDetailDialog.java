@@ -25,17 +25,18 @@ final class MemberDetailDialog {
         JPanel heading = Theme.panel(new BorderLayout(12,0));
         heading.add(Theme.label(member.path("full_name").asText(),24,Font.BOLD,Theme.INK),BorderLayout.CENTER);
         JButton access = Theme.button("Xem mã vào phòng",false);
-        access.addActionListener(e->AccessCodeDialog.show(window,"Mã hội viên",member.path("id").asText(),member.path("full_name").asText()));
+        access.addActionListener(e->AccessCodeDialog.show(window,"Mã hội viên",member.path("access_code").asText(),member.path("full_name").asText()));
         if(!window.user().coach())heading.add(access,BorderLayout.EAST);content.add(heading,BorderLayout.NORTH);
         DetailSections sections = new DetailSections();
         JPanel profile = Theme.panel(new GridLayout(0,2,16,9));
-        for(String field:List.of("id","phone_e164","date_of_birth","gender","email","address","coach_staff_id","note",
+        for(String field:List.of("access_code","phone_e164","date_of_birth","gender","email","address","coach_staff_id","note",
                 "is_active","plan_name","plan_starts_at","plan_ends_at","membership_status")) {
+            if (field.equals("access_code") && !member.hasNonNull(field)) continue;
             profile.add(Theme.label(field.equals("coach_staff_id")?"PT phụ trách":Vietnamese.label("member",field),13,Font.PLAIN,Theme.MUTED));
             String text=Vietnamese.format(field,member.path(field));
             if(field.equals("coach_staff_id")) {
                 if(member.path(field).isNull() || member.path(field).isMissingNode()) text="Chưa phân công";
-                else text=member.path("coach_staff_name").asText("PT")+" - "+member.path(field).asText();
+                else text=member.path("coach_staff_name").asText("PT")+" - NV"+member.path(field).asText();
             }
             JLabel value = Theme.label(text,14,Font.BOLD,Theme.INK);
             value.setToolTipText(value.getText());
@@ -44,7 +45,7 @@ final class MemberDetailDialog {
         sections.add(profile,BorderLayout.NORTH);
         JTable table = new JTable();
         Theme.table(table);
-        List<String> fields = List.of("id","plan_name","starts_at","ends_at","paid_at","paid_amount_vnd","credit_amount_vnd","upgraded_from_id","superseded_at","payment_method");
+        List<String> fields = List.of("plan_name","starts_at","ends_at","paid_at","paid_amount_vnd","credit_amount_vnd","superseded_at","payment_method");
         DefaultTableModel model = new DefaultTableModel(fields.stream().map(Vietnamese::label).toArray(),0) {
             @Override public boolean isCellEditable(int row,int column) { return false; }
         };
@@ -52,7 +53,7 @@ final class MemberDetailDialog {
             model.addRow(fields.stream().map(field->Vietnamese.format(field,item.path(field))).toArray());
         table.setModel(model);
         table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
-        for(int i=0;i<fields.size();i++) table.getColumnModel().getColumn(i).setPreferredWidth(i==1?200:170);
+        for(int i=0;i<fields.size();i++) table.getColumnModel().getColumn(i).setPreferredWidth(i==0?200:170);
         JPanel purchases = Theme.panel(new BorderLayout(0,10));
         JPanel historyHeader = Theme.panel(new BorderLayout(0,8));
         historyHeader.add(Theme.label("Lịch sử mua và gia hạn",17,Font.BOLD,Theme.INK),BorderLayout.NORTH);

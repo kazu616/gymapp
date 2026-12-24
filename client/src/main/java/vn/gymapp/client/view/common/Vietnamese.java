@@ -46,7 +46,7 @@ public final class Vietnamese {
             Map.entry("payment_methods","Phương thức thanh toán"),
             Map.entry("payment_method","Phương thức thanh toán"),
             Map.entry("license_uuid","Mã giấy phép"),
-            Map.entry("license_id","Mã giao dịch giấy phép"),
+            Map.entry("license_id","Giấy phép"),
             Map.entry("starts_at","Bắt đầu hiệu lực"),
             Map.entry("expires_at","Hết hiệu lực"),
             Map.entry("amount_vnd","Số tiền"),
@@ -62,7 +62,7 @@ public final class Vietnamese {
             Map.entry("phone_e164","Số điện thoại"),
             Map.entry("email","Email"),
             Map.entry("nfc_uid","Mã ra vào"),Map.entry("access_code","Mã vào phòng"),
-            Map.entry("coach_staff_id","Mã PT phụ trách"),
+            Map.entry("coach_staff_id","PT phụ trách"),
             Map.entry("note","Ghi chú"),
             Map.entry("description","Mô tả"),
             Map.entry("kind","Loại gói"),
@@ -70,7 +70,7 @@ public final class Vietnamese {
             Map.entry("duration_unit","Đơn vị thời lượng"),
             Map.entry("access_windows","Khung giờ tập"),
             Map.entry("list_price_vnd","Giá niêm yết"),
-            Map.entry("service_ids","Mã dịch vụ trong gói"),
+            Map.entry("service_ids","Dịch vụ trong gói"),
             Map.entry("membership_id","Mã lượt mua gói"),
             Map.entry("day_pass_id","Mã vé ngày"),
             Map.entry("staff_id","Mã nhân viên"),
@@ -93,6 +93,10 @@ public final class Vietnamese {
             Map.entry("password","Mật khẩu"),
             Map.entry("managed_members","Hội viên phụ trách"),
             Map.entry("asset_code","Mã thiết bị"),
+            Map.entry("equipment_name","Tên thiết bị"),
+            Map.entry("plan_code","Mã gói tập"),
+            Map.entry("order_code","Mã thanh toán"),
+            Map.entry("member_code","Mã hội viên"),
             Map.entry("model_name","Mẫu thiết bị"),
             Map.entry("status","Trạng thái"),
             Map.entry("unit_price_vnd","Đơn giá"),
@@ -169,6 +173,9 @@ public final class Vietnamese {
     }
 
     public static String label(String page,String key) {
+        if ("member".equals(page) && "access_code".equals(key)) return "Mã hội viên";
+        if ("day-pass".equals(page) && "nfc_uid".equals(key)) return "Mã hội viên ngày";
+        if ("staff".equals(page) && "access_code".equals(key)) return "Mã nhân viên";
         if(key.equals("id") && Set.of("tenant","branch","service","plan").contains(page)) return "Mã bản ghi";
         if (key.equals("name") || key.equals("code") || key.equals("id")) {
             String entity=switch(page) {
@@ -246,7 +253,6 @@ public final class Vietnamese {
         if(DATE_FIELDS.contains(key) || key.equals("period_month")) return "yyyy-mm-dd";
         if(TIME_FIELDS.contains(key)) return "hh:mm";
         if(key.endsWith("_at")) return "yyyy-mm-ddThh:mm";
-        if(key.equals("service_ids")) return "Ví dụ: 1, 2, 3";
         return "";
     }
 

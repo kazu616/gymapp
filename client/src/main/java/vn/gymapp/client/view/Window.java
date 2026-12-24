@@ -21,7 +21,7 @@ public final class Window extends JFrame {
         super("GymApp");
         Theme.install();
         this.services = services;
-        this.forms = new FormDialog(this, services.payment());
+        this.forms = new FormDialog(this, services.payment(), services.catalog());
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setMinimumSize(new Dimension(940,620));
         Rectangle screen = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();

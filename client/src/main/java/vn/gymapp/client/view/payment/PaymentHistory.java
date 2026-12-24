@@ -23,7 +23,7 @@ public final class PaymentHistory extends JPanel implements ScreenLifecycle {
     private final JTable table=new JTable();
     private final JButton refresh=Theme.button("Tải lại",false);
     private JsonNode orders;
-    private final List<String> columns=List.of("id","member_id","intent","amount_vnd","payment_method","status","created_at");
+    private final List<String> columns=List.of("order_code","member_code","intent","amount_vnd","payment_method","status","created_at");
 
     public PaymentHistory(Window window, PaymentService paymentService) {
         super(new BorderLayout(0,12));

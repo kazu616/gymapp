@@ -43,7 +43,7 @@ public final class PaymentCheckout {
         card.add(Theme.label(cash?"Thanh toán tiền mặt":"Chuyển khoản ngân hàng",23,Font.BOLD,Theme.INK),BorderLayout.NORTH);
         JPanel body = Theme.panel(new BorderLayout(0,12));
         JPanel summary = Theme.panel(new GridLayout(0,1,0,6));
-        summary.add(Theme.label("Đơn thanh toán #"+order.id(),13,Font.PLAIN,Theme.MUTED));
+        summary.add(Theme.label("Đơn thanh toán "+order.orderCode(),13,Font.PLAIN,Theme.MUTED));
         summary.add(Theme.label(Vietnamese.format("amount_vnd",Vietnamese.node(order.amountVnd())),28,Font.BOLD,Theme.BRAND));
         if(order.creditAmountVnd()!=null && order.creditAmountVnd().signum()>0)
             summary.add(Theme.label("Đã khấu trừ "+Vietnamese.format("credit_amount_vnd",Vietnamese.node(order.creditAmountVnd())),13,Font.PLAIN,Theme.MUTED));
@@ -128,7 +128,7 @@ public final class PaymentCheckout {
         if(state == PaymentStatus.SUCCEEDED) {
             completed=true;poll.stop();dialog.dispose();paid.run();
             if(order.accessCode()!=null)AccessCodeDialog.show(window,"Mã hội viên ngày",order.accessCode(),
-                    "Vé #"+order.dayPassId()+" · Ngày tập "+Vietnamese.format("visit_on",Vietnamese.node(order.visitOn())));
+                    "Ngày tập "+Vietnamese.format("visit_on",Vietnamese.node(order.visitOn())));
             else window.message("Đã xác nhận nhận tiền và cập nhật gói tập.");return;
         }
         qrImage.setVisible(state == PaymentStatus.PENDING);

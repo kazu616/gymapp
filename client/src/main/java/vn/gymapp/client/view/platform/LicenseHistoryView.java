@@ -11,6 +11,10 @@ import vn.gymapp.client.view.common.BaseTableView;
 public final class LicenseHistoryView extends BaseTableView {
     public LicenseHistoryView(Window window, CatalogService catalogService, String title) {
         super(window, catalogService, "license", title, List.of());
+    }
 
+    @Override
+    protected void configureColumns(List<String> columns) {
+        if (columns.remove("branch_name")) columns.add(1, "branch_name");
     }
 }

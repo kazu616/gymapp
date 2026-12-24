@@ -3,6 +3,7 @@ package vn.gymapp.client.repository;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
+import vn.gymapp.client.model.dto.response.catalog.CostDefaultsResponse;
 import vn.gymapp.client.model.dto.response.common.SavedResponse;
 import vn.gymapp.client.repository.http.ApiClient;
 
@@ -11,6 +12,10 @@ public final class CatalogRepository {
 
     public CatalogRepository(ApiClient apiClient) {
         this.apiClient = apiClient;
+    }
+
+    public CostDefaultsResponse costDefaults() throws IOException {
+        return apiClient.get("catalog/cost/defaults", CostDefaultsResponse.class);
     }
 
     public ArrayNode list(String resource, String keyword, int offset, String filters) throws IOException {
