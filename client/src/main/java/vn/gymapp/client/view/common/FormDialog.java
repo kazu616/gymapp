@@ -6,9 +6,9 @@ import java.util.*;
 import java.util.List;
 import java.util.function.Supplier;
 import javax.swing.*;
-import vn.gymapp.client.dto.response.common.SavedResponse;
-import vn.gymapp.client.dto.response.payment.BankResponse;
-import vn.gymapp.client.service.PaymentService;
+import vn.gymapp.client.model.dto.response.common.SavedResponse;
+import vn.gymapp.client.model.dto.response.payment.BankResponse;
+import vn.gymapp.client.service.payment.PaymentService;
 import vn.gymapp.client.view.Window;
 
 public final class FormDialog {

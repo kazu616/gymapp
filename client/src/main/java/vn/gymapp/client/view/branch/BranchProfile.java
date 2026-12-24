@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.awt.*;
 import java.util.List;
 import javax.swing.*;
-import vn.gymapp.client.service.CatalogService;
+import vn.gymapp.client.service.catalog.CatalogService;
 import vn.gymapp.client.view.Window;
 import vn.gymapp.client.view.common.ScreenLifecycle;
 import vn.gymapp.client.view.common.Theme;

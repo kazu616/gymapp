@@ -6,7 +6,7 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
 import javax.swing.*;
-import vn.gymapp.client.data.ApiClient.ApiError;
+import vn.gymapp.client.exception.ApiError;
 import vn.gymapp.client.model.SessionUser;
 import vn.gymapp.client.view.common.Vietnamese;
 
@@ -24,6 +24,7 @@ final class BackgroundTasks {
 
     <Result> void run(Callable<Result> work, Consumer<Result> success, JComponent... controls) {
         for (JComponent control : controls) control.setEnabled(false);
+        long originalScreen = window.screenVersion();
         SessionUser originalUser = window.user();
         new SwingWorker<Result, Void>() {
             @Override
@@ -34,7 +35,8 @@ final class BackgroundTasks {
             @Override
             protected void done() {
                 for (JComponent control : controls) control.setEnabled(true);
-                if (originalUser != window.user()) return;
+                // Login and branch selection update SessionContext before this callback.
+                if (originalScreen != window.screenVersion()) return;
                 try {
                     success.accept(get());
                 } catch (InterruptedException exception) {

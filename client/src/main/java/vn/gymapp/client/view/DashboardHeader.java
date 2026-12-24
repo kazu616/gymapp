@@ -4,8 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.awt.*;
 import java.util.*;
 import javax.swing.*;
+import vn.gymapp.client.config.ClientServices;
 import vn.gymapp.client.model.SessionUser;
-import vn.gymapp.client.service.ClientServices;
 import vn.gymapp.client.view.common.Theme;
 import vn.gymapp.client.view.common.Vietnamese;
 
@@ -27,7 +27,7 @@ final class DashboardHeader extends JPanel {
         if (user.tenantAdmin()) scope.add(branchSelector(), BorderLayout.SOUTH);
         add(scope, BorderLayout.WEST);
         JPanel account = Theme.panel(new FlowLayout(FlowLayout.RIGHT,12,0));
-        account.add(Theme.label(user.name()+"  ·  "+Vietnamese.option("role",user.role()),13,Font.PLAIN,Theme.MUTED));
+        account.add(Theme.label(user.name()+"  ·  "+Vietnamese.option("role",user.role().name()),13,Font.PLAIN,Theme.MUTED));
         JButton logout = Theme.button("Đăng xuất",false);
         logout.addActionListener(e->window.run(()->{
             try { services.auth().logout(); } catch(Exception ignored) {}

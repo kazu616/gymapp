@@ -5,9 +5,9 @@ import java.awt.*;
 import java.util.*;
 import java.util.List;
 import javax.swing.*;
-import vn.gymapp.client.service.CatalogService;
-import vn.gymapp.client.service.MemberService;
-import vn.gymapp.client.service.PaymentService;
+import vn.gymapp.client.service.catalog.CatalogService;
+import vn.gymapp.client.service.membership.MemberService;
+import vn.gymapp.client.service.payment.PaymentService;
 import vn.gymapp.client.view.Window;
 import vn.gymapp.client.view.common.BaseTableView;
 

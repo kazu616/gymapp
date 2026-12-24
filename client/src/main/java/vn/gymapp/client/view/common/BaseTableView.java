@@ -12,7 +12,7 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableColumn;
 import javax.swing.table.TableRowSorter;
-import vn.gymapp.client.service.CatalogService;
+import vn.gymapp.client.service.catalog.CatalogService;
 import vn.gymapp.client.view.Window;
 
 public abstract class BaseTableView extends JPanel implements ScreenLifecycle {

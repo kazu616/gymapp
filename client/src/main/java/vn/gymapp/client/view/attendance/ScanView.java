@@ -3,7 +3,8 @@ package vn.gymapp.client.view.attendance;
 import java.awt.*;
 import java.util.*;
 import javax.swing.*;
-import vn.gymapp.client.service.AttendanceService;
+import vn.gymapp.client.model.enums.ScanAction;
+import vn.gymapp.client.service.attendance.AttendanceService;
 import vn.gymapp.client.view.Window;
 import vn.gymapp.client.view.common.Theme;
 
@@ -29,14 +30,14 @@ public final class ScanView extends JPanel {
             if(code.isBlank()) return;
             input.selectAll();
             window.run(()->attendanceService.scan(code),response->{
-                String action=response.action();
+                ScanAction action = response.action();
                 String message=switch(action) {
-                    case "CHECK_IN" -> "Đã ghi giờ vào";
-                    case "CHECK_OUT" -> "Đã ghi giờ ra";
+                    case CHECK_IN -> "Đã ghi giờ vào";
+                    case CHECK_OUT -> "Đã ghi giờ ra";
                     default -> "Đã bỏ qua lần đọc trùng";
                 };
                 result.setText(message+"  ·  Mã lượt "+response.id());
-                result.setForeground(action.equals("IGNORED")?Theme.AMBER:Theme.GREEN);
+                result.setForeground(action == ScanAction.IGNORED?Theme.AMBER:Theme.GREEN);
                 input.setText("");
                 input.requestFocusInWindow();
                 window.updated();

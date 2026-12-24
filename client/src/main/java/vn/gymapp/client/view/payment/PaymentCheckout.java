@@ -4,10 +4,13 @@ import java.awt.*;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import javax.swing.*;
-import vn.gymapp.client.dto.response.payment.BankQrResponse;
-import vn.gymapp.client.dto.response.payment.PaymentResponse;
-import vn.gymapp.client.service.PaymentService;
-import vn.gymapp.client.service.QrCodeImages;
+import vn.gymapp.client.model.dto.response.payment.BankQrResponse;
+import vn.gymapp.client.model.dto.response.payment.PaymentResponse;
+import vn.gymapp.client.model.enums.PaymentAction;
+import vn.gymapp.client.model.enums.PaymentProvider;
+import vn.gymapp.client.model.enums.PaymentStatus;
+import vn.gymapp.client.service.payment.PaymentService;
+import vn.gymapp.client.util.QrCodeImages;
 import vn.gymapp.client.view.Window;
 import vn.gymapp.client.view.common.AccessCodeDialog;
 import vn.gymapp.client.view.common.Theme;
@@ -32,8 +35,8 @@ public final class PaymentCheckout {
 
     public PaymentCheckout(Window window, PaymentService paymentService,PaymentResponse order,Runnable paid) {
         this.window=window;this.paymentService = paymentService;this.order=order;this.paid=paid;
-        cash=order.provider().equals("CASH");
-        manual=cash || order.provider().equals("BANK_QR");
+        cash=order.provider() == PaymentProvider.CASH;
+        manual=cash || order.provider() == PaymentProvider.BANK_QR;
         dialog=new JDialog(window,cash?"Thu tiền tại quầy":"Chuyển khoản ngân hàng",true);
         dialog.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         JPanel card = Theme.card(new BorderLayout(0,16));
@@ -85,7 +88,7 @@ public final class PaymentCheckout {
         JPanel buttons = Theme.panel(new FlowLayout(FlowLayout.RIGHT,8,0));buttons.add(close);buttons.add(cancel);buttons.add(confirm);
         card.add(buttons,BorderLayout.SOUTH);
         close.addActionListener(e->{if(!busy)dialog.dispose();});
-        cancel.addActionListener(e->execute("cancel"));confirm.addActionListener(e->execute("confirm"));
+        cancel.addActionListener(e->execute(PaymentAction.CANCEL));confirm.addActionListener(e->execute(PaymentAction.CONFIRM));
         poll=new Timer(4000,e->poll());
         dialog.addWindowListener(new WindowAdapter() {
             @Override public void windowClosing(WindowEvent e) {if(!busy)dialog.dispose();}
@@ -102,9 +105,9 @@ public final class PaymentCheckout {
         area.setLineWrap(true);area.setWrapStyleWord(true);area.setEditable(false);area.setRows(rows);return area;
     }
 
-    public void open() {update(order);if(completed)return;if(order.status().equals("PENDING"))poll.start();dialog.setVisible(true);}
+    public void open() {update(order);if(completed)return;if(order.status() == PaymentStatus.PENDING)poll.start();dialog.setVisible(true);}
 
-    private void execute(String action) {
+    private void execute(PaymentAction action) {
         if(busy || completed)return;busy=true;setControls();
         window.run(()->{
             try{return paymentService.paymentAction(order.id(),action);}
@@ -120,29 +123,37 @@ public final class PaymentCheckout {
         },this::update);
     }
     private void update(PaymentResponse value) {
-        if(completed)return;order=value;String state=order.status();status.setText(statusLabel(state));
-        status.setForeground(state.equals("SUCCEEDED")?Theme.GREEN:state.equals("PENDING")?Theme.MUTED:Theme.AMBER);
-        if(state.equals("SUCCEEDED")) {
+        if(completed)return;order=value;PaymentStatus state = order.status();status.setText(statusLabel(state));
+        status.setForeground(state == PaymentStatus.SUCCEEDED?Theme.GREEN:state == PaymentStatus.PENDING?Theme.MUTED:Theme.AMBER);
+        if(state == PaymentStatus.SUCCEEDED) {
             completed=true;poll.stop();dialog.dispose();paid.run();
             if(order.accessCode()!=null)AccessCodeDialog.show(window,"Mã hội viên ngày",order.accessCode(),
                     "Vé #"+order.dayPassId()+" · Ngày tập "+Vietnamese.format("visit_on",Vietnamese.node(order.visitOn())));
             else window.message("Đã xác nhận nhận tiền và cập nhật gói tập.");return;
         }
-        qrImage.setVisible(state.equals("PENDING"));
-        if(!state.equals("PENDING"))poll.stop();else if(dialog.isShowing()&&!poll.isRunning())poll.start();setControls();
+        qrImage.setVisible(state == PaymentStatus.PENDING);
+        if(state != PaymentStatus.PENDING)poll.stop();else if(dialog.isShowing()&&!poll.isRunning())poll.start();setControls();
     }
     private void setControls() {
-        boolean pending=order.status().equals("PENDING");close.setEnabled(!busy);cancel.setEnabled(!busy&&pending);
+        boolean pending=order.status() == PaymentStatus.PENDING;close.setEnabled(!busy);cancel.setEnabled(!busy&&pending);
         confirm.setEnabled(!busy&&pending&&manual);
     }
-    public static String statusLabel(String status) {
+    public static String statusLabel(String code) {
+        try {
+            return statusLabel(PaymentStatus.valueOf(code));
+        } catch (IllegalArgumentException exception) {
+            return "Đang kiểm tra thanh toán";
+        }
+    }
+
+    private static String statusLabel(PaymentStatus status) {
         return switch(status) {
-            case "PENDING" -> "Chờ nhân viên xác nhận nhận tiền";
-            case "SUCCEEDED" -> "Đã xác nhận thanh toán";
-            case "FAILED" -> "Thanh toán thất bại";
-            case "CANCELLED" -> "Đơn đã hủy";
-            case "EXPIRED" -> "Đã hết hạn xác nhận";
-            case "REQUIRES_REVIEW" -> "Đã xác nhận nhận tiền, cần quản lý xử lý trước khi cấp gói";
+            case PENDING -> "Chờ nhân viên xác nhận nhận tiền";
+            case SUCCEEDED -> "Đã xác nhận thanh toán";
+            case FAILED -> "Thanh toán thất bại";
+            case CANCELLED -> "Đơn đã hủy";
+            case EXPIRED -> "Đã hết hạn xác nhận";
+            case REQUIRES_REVIEW -> "Đã xác nhận nhận tiền, cần quản lý xử lý trước khi cấp gói";
             default -> "Đang kiểm tra thanh toán";
         };
     }

@@ -3,8 +3,8 @@ package vn.gymapp.client.view;
 import java.awt.*;
 import java.util.*;
 import javax.swing.*;
+import vn.gymapp.client.config.ClientServices;
 import vn.gymapp.client.model.SessionUser;
-import vn.gymapp.client.service.ClientServices;
 import vn.gymapp.client.view.common.Theme;
 
 final class DashboardView extends JPanel {

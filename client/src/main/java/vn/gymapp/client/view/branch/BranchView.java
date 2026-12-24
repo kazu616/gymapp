@@ -5,7 +5,7 @@ import java.util.*;
 import java.util.List;
 import javax.swing.*;
 import vn.gymapp.client.model.SessionUser;
-import vn.gymapp.client.service.CatalogService;
+import vn.gymapp.client.service.catalog.CatalogService;
 import vn.gymapp.client.view.Window;
 import vn.gymapp.client.view.common.BaseTableView;
 

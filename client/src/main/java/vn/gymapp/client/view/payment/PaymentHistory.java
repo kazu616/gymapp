@@ -5,7 +5,7 @@ import java.awt.*;
 import java.util.List;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
-import vn.gymapp.client.service.PaymentService;
+import vn.gymapp.client.service.payment.PaymentService;
 import vn.gymapp.client.view.Window;
 import vn.gymapp.client.view.common.LocalTableFilter;
 import vn.gymapp.client.view.common.ScreenLifecycle;

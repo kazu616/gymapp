@@ -5,8 +5,8 @@ import java.util.*;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 import javax.swing.*;
+import vn.gymapp.client.config.ClientServices;
 import vn.gymapp.client.model.SessionUser;
-import vn.gymapp.client.service.ClientServices;
 import vn.gymapp.client.view.common.FormDialog;
 import vn.gymapp.client.view.common.Theme;
 
@@ -14,7 +14,7 @@ public final class Window extends JFrame {
     private final ClientServices services;
     private final BackgroundTasks tasks = new BackgroundTasks(this);
     private final FormDialog forms;
-    private SessionUser user;
+    private long screenVersion;
     private DashboardView dashboard;
 
     public Window(ClientServices services) throws Exception {
@@ -30,10 +30,13 @@ public final class Window extends JFrame {
         showLogin();
     }
 
-    public SessionUser user() { return user; }
+    public SessionUser user() { return services.auth().currentUser(); }
+
+    long screenVersion() { return screenVersion; }
 
     void showLogin() {
-        user = null;
+        screenVersion++;
+        if (user() != null) services.auth().clearSession();
         dashboard = null;
         LoginView login = new LoginView(this, services.auth());
         showScreen(login);
@@ -41,7 +44,7 @@ public final class Window extends JFrame {
     }
 
     void showDashboard(SessionUser selectedUser) {
-        user = selectedUser;
+        screenVersion++;
         getRootPane().setDefaultButton(null);
         dashboard = new DashboardView(this, services, selectedUser);
         showScreen(dashboard);

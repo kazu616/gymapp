@@ -3,7 +3,7 @@ package vn.gymapp.client.view;
 import java.awt.*;
 import java.util.*;
 import javax.swing.*;
-import vn.gymapp.client.service.AuthService;
+import vn.gymapp.client.service.account.AuthService;
 import vn.gymapp.client.view.common.Theme;
 
 final class LoginView extends JPanel {

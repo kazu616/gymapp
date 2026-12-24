@@ -2,7 +2,7 @@ package vn.gymapp.client.view.common;
 
 import java.awt.*;
 import javax.swing.*;
-import vn.gymapp.client.service.QrCodeImages;
+import vn.gymapp.client.util.QrCodeImages;
 import vn.gymapp.client.view.Window;
 
 public final class AccessCodeDialog {

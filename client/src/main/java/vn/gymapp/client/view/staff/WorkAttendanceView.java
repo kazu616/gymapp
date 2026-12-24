@@ -4,8 +4,9 @@ import java.awt.*;
 import java.time.YearMonth;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
-import vn.gymapp.client.dto.response.attendance.ShiftResponse;
-import vn.gymapp.client.service.AttendanceService;
+import vn.gymapp.client.model.dto.response.attendance.ShiftResponse;
+import vn.gymapp.client.model.enums.ScanAction;
+import vn.gymapp.client.service.attendance.AttendanceService;
 import vn.gymapp.client.view.Window;
 import vn.gymapp.client.view.common.MonthPicker;
 import vn.gymapp.client.view.common.ScreenLifecycle;
@@ -39,7 +40,7 @@ public final class WorkAttendanceView extends JPanel implements ScreenLifecycle 
         current.add(action,BorderLayout.EAST);add(current,BorderLayout.NORTH);
         clock.setEnabled(false);
         clock.addActionListener(e->owner.run(attendanceService::clock,result->{
-            if(result.action().equals("IGNORED"))owner.message("Vừa ghi nhận chấm công, vui lòng chờ trước khi chấm lại.");
+            if(result.action() == ScanAction.IGNORED)owner.message("Vừa ghi nhận chấm công, vui lòng chờ trước khi chấm lại.");
             reload();
         },clock));
         JPanel history = Theme.card(new BorderLayout(0,14));

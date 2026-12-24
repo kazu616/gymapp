@@ -6,7 +6,7 @@ import java.util.*;
 import java.util.List;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
-import vn.gymapp.client.service.ReportService;
+import vn.gymapp.client.service.report.ReportService;
 import vn.gymapp.client.view.Window;
 import vn.gymapp.client.view.common.LocalTableFilter;
 import vn.gymapp.client.view.common.Theme;
