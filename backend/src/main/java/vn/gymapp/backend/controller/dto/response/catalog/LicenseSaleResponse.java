@@ -9,6 +9,7 @@ public record LicenseSaleResponse(
         Long id,
         @JsonProperty("branch_id") Long branchId,
         @JsonProperty("license_uuid") String licenseUuid,
+        @JsonProperty("license_status") String licenseStatus,
         @JsonProperty("starts_at") LocalDateTime startsAt,
         @JsonProperty("expires_at") LocalDateTime expiresAt,
         @JsonProperty("amount_vnd") BigDecimal amountVnd,

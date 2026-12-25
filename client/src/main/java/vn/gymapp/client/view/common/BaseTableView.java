@@ -32,6 +32,47 @@ public abstract class BaseTableView extends JPanel implements ScreenLifecycle {
     private final JButton filter=Theme.button("Bộ lọc",false);
     private final JLabel filterSummary=Theme.label("Chưa áp dụng bộ lọc",13,Font.PLAIN,Theme.MUTED);
     private List<java.util.Map<String,String>> filters=List.of();
+    private List<Map<String,String>> scope = List.of();
+
+    public final void restrictTo(String field, String id) {
+        scope = List.of(Map.of("field", field, "operator", "eq", "value", id, "end", ""));
+    }
+
+    public final void rowActions(java.util.function.Consumer<JsonNode> click,
+                                 java.util.function.BiConsumer<JsonNode,JPopupMenu> context) {
+        table.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mouseClicked(java.awt.event.MouseEvent event) {
+                if (event.getClickCount() == 1 && SwingUtilities.isLeftMouseButton(event)) {
+                    JsonNode row = rowAt(event);
+                    if (row != null) click.accept(row);
+                }
+            }
+            @Override public void mousePressed(java.awt.event.MouseEvent event) { popup(event); }
+            @Override public void mouseReleased(java.awt.event.MouseEvent event) { popup(event); }
+
+            private JsonNode rowAt(java.awt.event.MouseEvent event) {
+                int index = table.rowAtPoint(event.getPoint());
+                if (index < 0) return null;
+                table.setRowSelectionInterval(index, index);
+                return displayedRows.get(table.convertRowIndexToModel(index));
+            }
+
+            private void popup(java.awt.event.MouseEvent event) {
+                if (!event.isPopupTrigger()) return;
+                JsonNode row = rowAt(event);
+                if (row == null) return;
+                JPopupMenu menu = new JPopupMenu();
+                context.accept(row, menu);
+                if (menu.getComponentCount() > 0) menu.show(table, event.getX(), event.getY());
+            }
+        });
+    }
+
+    public final void addEditActions(JPopupMenu menu) {
+        menu.addSeparator();
+        item(menu, "Sửa thông tin", true, () -> edit(true));
+        item(menu, "Ngừng / xóa", true, this::remove);
+    }
     private int offset;
     private boolean dirty=true;
     private long revision;
@@ -74,9 +115,10 @@ public abstract class BaseTableView extends JPanel implements ScreenLifecycle {
 
     private JPanel createSearchControls() {
         JPanel search = Theme.panel(new FlowLayout(FlowLayout.LEFT,6,0));
-        query.setColumns(14);
+        query.setColumns(10);
         query.getAccessibleContext().setAccessibleName("Tìm kiếm "+title);
         search.add(Theme.input(query));
+        TextLimits.attach(query, "search");
         query.addActionListener(event -> searchFromFirstPage());
         JButton find = Theme.button("Tìm kiếm",false);
         find.addActionListener(event -> searchFromFirstPage());
@@ -146,7 +188,8 @@ public abstract class BaseTableView extends JPanel implements ScreenLifecycle {
         String keyword=query.getText().strip();
         int currentOffset=offset;
         rowCount.setText("Đang tải dữ liệu…");
-        List<Map<String, String>> currentFilters = filters;
+        List<Map<String, String>> currentFilters = new ArrayList<>(scope);
+        currentFilters.addAll(filters);
         window.run(()->catalogService.list(resource,keyword,currentOffset,currentFilters),rows->{
             if(request!=revision) return;
             if(rows.isEmpty() && currentOffset>0) {
@@ -217,7 +260,7 @@ public abstract class BaseTableView extends JPanel implements ScreenLifecycle {
         table.setAutoResizeMode(viewport.getWidth()>=preferred?JTable.AUTO_RESIZE_ALL_COLUMNS:JTable.AUTO_RESIZE_OFF);
     }
 
-    protected final void item(JPopupMenu menu,String label,boolean enabled,Runnable action) {
+    public final void item(JPopupMenu menu,String label,boolean enabled,Runnable action) {
         JMenuItem item = new JMenuItem(label);
         item.setFont(Theme.font(14,Font.PLAIN));
         item.setBorder(BorderFactory.createEmptyBorder(9,16,9,16));

@@ -17,13 +17,13 @@ public class Branch {
     @Column(name="tenant_id")
     public Long tenantId;
 
-    @Column(name="code",length=32)
+    @Column(name="code",length=100)
     public String code;
 
-    @Column(name="name",length=160)
+    @Column(name="name",length=200)
     public String name;
 
-    @Column(name="address",length=255)
+    @Column(name="address",length=500)
     public String address;
 
     @Column(name="opened_on")
@@ -41,7 +41,7 @@ public class Branch {
     @Column(name="bank_account_no",length=34)
     public String bankAccountNo;
 
-    @Column(name="bank_account_holder",length=120)
+    @Column(name="bank_account_holder",length=200)
     public String bankAccountHolder;
 
     @Column(name="payment_methods",columnDefinition="set('CASH','TRANSFER','CARD')")

@@ -5,6 +5,7 @@ import java.util.*;
 import javax.swing.*;
 import vn.gymapp.client.service.account.AuthService;
 import vn.gymapp.client.view.common.Theme;
+import vn.gymapp.client.view.common.TextLimits;
 
 final class LoginView extends JPanel {
     private final Window window;
@@ -17,6 +18,8 @@ final class LoginView extends JPanel {
         super(new GridLayout(1, 2));
         this.window = window;
         this.authentication = authentication;
+        TextLimits.attach(username, "username");
+        TextLimits.attach(password, "password");
         JPanel brand = new JPanel(new GridBagLayout());
         brand.setBackground(Theme.NAV);
         JPanel intro = Theme.panel(new GridLayout(0,1,0,12));
@@ -31,9 +34,9 @@ final class LoginView extends JPanel {
         title.add(Theme.label("Nhập tài khoản được cấp để vào hệ thống.",14,Font.PLAIN,Theme.MUTED));
         form.add(title,BorderLayout.NORTH);
         JPanel fields = Theme.panel(new GridLayout(0,1,0,8));
-        fields.add(new JLabel("Tên đăng nhập"));
+        fields.add(new JLabel(Theme.required("Tên đăng nhập")));
         fields.add(username);
-        fields.add(new JLabel("Mật khẩu"));
+        fields.add(new JLabel(Theme.required("Mật khẩu")));
         fields.add(password);
         form.add(fields,BorderLayout.CENTER);
         form.add(enter,BorderLayout.SOUTH);

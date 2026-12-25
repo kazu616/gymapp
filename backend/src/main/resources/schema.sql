@@ -1,13 +1,13 @@
 CREATE TABLE IF NOT EXISTS tenant (
- id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, code VARCHAR(32) NOT NULL UNIQUE, legal_name VARCHAR(160) NOT NULL,
- tax_code VARCHAR(20), billing_address VARCHAR(255), representative_name VARCHAR(120) NOT NULL,
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, code VARCHAR(100) NOT NULL UNIQUE, legal_name VARCHAR(200) NOT NULL,
+ tax_code VARCHAR(100), billing_address VARCHAR(500), representative_name VARCHAR(200) NOT NULL,
  representative_phone VARCHAR(20) NOT NULL, representative_email VARCHAR(254), is_active BOOLEAN NOT NULL DEFAULT TRUE,
  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
 );
 CREATE TABLE IF NOT EXISTS branch (
- id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, tenant_id BIGINT UNSIGNED NOT NULL, code VARCHAR(32) NOT NULL,
- name VARCHAR(160) NOT NULL, address VARCHAR(255), opened_on DATE NOT NULL, opens_at TIME NOT NULL, closes_at TIME NOT NULL,
- bank_name VARCHAR(100), bank_account_no VARCHAR(34), bank_account_holder VARCHAR(120),
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, tenant_id BIGINT UNSIGNED NOT NULL, code VARCHAR(100) NOT NULL,
+ name VARCHAR(200) NOT NULL, address VARCHAR(500), opened_on DATE NOT NULL, opens_at TIME NOT NULL, closes_at TIME NOT NULL,
+ bank_name VARCHAR(100), bank_account_no VARCHAR(34), bank_account_holder VARCHAR(200),
  payment_methods SET('CASH','TRANSFER','CARD') NOT NULL, is_active BOOLEAN NOT NULL DEFAULT TRUE,
  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), UNIQUE(tenant_id,code), FOREIGN KEY(tenant_id) REFERENCES tenant(id),
  CHECK(opens_at < closes_at)
@@ -16,14 +16,14 @@ CREATE TABLE IF NOT EXISTS license_sale (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, branch_id BIGINT UNSIGNED NOT NULL, license_uuid CHAR(36) NOT NULL UNIQUE,
  starts_at DATETIME(3) NOT NULL, expires_at DATETIME(3) NOT NULL, amount_vnd DECIMAL(15,0) NOT NULL,
  payment_method ENUM('CASH','TRANSFER','CARD'), paid_at DATETIME(3), issued_at DATETIME(3), signed_payload MEDIUMBLOB,
- revoked_at DATETIME(3), revocation_note VARCHAR(255), created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+ revoked_at DATETIME(3), revocation_note VARCHAR(500), created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
  FOREIGN KEY(branch_id) REFERENCES branch(id), INDEX(branch_id,starts_at,expires_at), CHECK(starts_at < expires_at AND amount_vnd >= 0)
 );
 CREATE TABLE IF NOT EXISTS staff_account (
- id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, branch_id BIGINT UNSIGNED, tenant_id BIGINT UNSIGNED, full_name VARCHAR(120) NOT NULL,
- date_of_birth DATE, gender ENUM('FEMALE','MALE','OTHER'), phone VARCHAR(20), email VARCHAR(254), address VARCHAR(255),
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, branch_id BIGINT UNSIGNED, tenant_id BIGINT UNSIGNED, full_name VARCHAR(200) NOT NULL,
+ date_of_birth DATE, gender ENUM('FEMALE','MALE','OTHER'), phone VARCHAR(20), email VARCHAR(254), address VARCHAR(500),
  role ENUM('PLATFORM_ADMIN','TENANT_ADMIN','BRANCH_ADMIN','PT','ATTENDANT') NOT NULL, monthly_salary_vnd DECIMAL(15,0), hired_on DATE,
- shift_starts_at TIME, shift_ends_at TIME, nfc_uid VARCHAR(64), username VARCHAR(64) UNIQUE, password_hash VARCHAR(255),
+ shift_starts_at TIME, shift_ends_at TIME, nfc_uid VARCHAR(64), username VARCHAR(200) UNIQUE, password_hash VARCHAR(255),
  is_active BOOLEAN NOT NULL DEFAULT TRUE, created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
  UNIQUE(branch_id,id), UNIQUE(branch_id,nfc_uid), FOREIGN KEY(branch_id) REFERENCES branch(id),
  FOREIGN KEY(tenant_id) REFERENCES tenant(id),
@@ -36,18 +36,20 @@ CREATE TABLE IF NOT EXISTS staff_account (
 );
 CREATE TABLE IF NOT EXISTS member (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, branch_id BIGINT UNSIGNED NOT NULL, coach_staff_id BIGINT UNSIGNED,
- full_name VARCHAR(120) NOT NULL, date_of_birth DATE, gender ENUM('FEMALE','MALE','OTHER'), phone_e164 VARCHAR(20) NOT NULL,
- email VARCHAR(254), address VARCHAR(255), nfc_uid VARCHAR(64), note VARCHAR(500), is_active BOOLEAN NOT NULL DEFAULT TRUE,
+ full_name VARCHAR(200) NOT NULL, date_of_birth DATE, gender ENUM('FEMALE','MALE','OTHER'), phone_e164 VARCHAR(20) NOT NULL,
+ cccd VARCHAR(12), email VARCHAR(254), address VARCHAR(500), nfc_uid VARCHAR(64), note VARCHAR(500), is_active BOOLEAN NOT NULL DEFAULT TRUE,
+ CONSTRAINT uq_member_branch_cccd UNIQUE(branch_id,cccd),
+ CONSTRAINT chk_member_cccd CHECK (cccd IS NULL OR cccd REGEXP '^[0-9]{12}$'),
  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), UNIQUE(branch_id,id), UNIQUE(branch_id,phone_e164),
  UNIQUE(branch_id,nfc_uid), FOREIGN KEY(branch_id) REFERENCES branch(id), FOREIGN KEY(branch_id,coach_staff_id) REFERENCES staff_account(branch_id,id)
 );
 CREATE TABLE IF NOT EXISTS service (
- id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, branch_id BIGINT UNSIGNED NOT NULL, code VARCHAR(32) NOT NULL, name VARCHAR(100) NOT NULL,
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, branch_id BIGINT UNSIGNED NOT NULL, code VARCHAR(100) NOT NULL, name VARCHAR(200) NOT NULL,
  description VARCHAR(500), is_active BOOLEAN NOT NULL DEFAULT TRUE, created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
  UNIQUE(branch_id,id), UNIQUE(branch_id,code), FOREIGN KEY(branch_id) REFERENCES branch(id)
 );
 CREATE TABLE IF NOT EXISTS plan (
- id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, branch_id BIGINT UNSIGNED NOT NULL, code VARCHAR(32) NOT NULL, name VARCHAR(120) NOT NULL,
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, branch_id BIGINT UNSIGNED NOT NULL, code VARCHAR(100) NOT NULL, name VARCHAR(200) NOT NULL,
  kind ENUM('DAY_PASS','MEMBERSHIP') NOT NULL, duration_value SMALLINT UNSIGNED NOT NULL, duration_unit ENUM('DAY','MONTH') NOT NULL,
  access_windows SET('AM','PM','ALL_DAY') NOT NULL, list_price_vnd DECIMAL(15,0) NOT NULL, description VARCHAR(500),
  is_active BOOLEAN NOT NULL DEFAULT TRUE, created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
@@ -98,8 +100,8 @@ CREATE TABLE IF NOT EXISTS attendance (
  CHECK(checked_out_at IS NULL OR checked_out_at >= checked_in_at)
 );
 CREATE TABLE IF NOT EXISTS equipment (
- id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, branch_id BIGINT UNSIGNED NOT NULL, asset_code VARCHAR(32) NOT NULL,
- name VARCHAR(120) NOT NULL, model_name VARCHAR(120), status ENUM('ACTIVE','OUT_OF_SERVICE','IN_REPAIR','RETIRED') NOT NULL,
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, branch_id BIGINT UNSIGNED NOT NULL, asset_code VARCHAR(100) NOT NULL,
+ name VARCHAR(200) NOT NULL, model_name VARCHAR(200), status ENUM('ACTIVE','OUT_OF_SERVICE','IN_REPAIR','RETIRED') NOT NULL,
  unit_price_vnd DECIMAL(15,0) NOT NULL, purchased_on DATE, note VARCHAR(500), created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
  UNIQUE(branch_id,id), UNIQUE(branch_id,asset_code), FOREIGN KEY(branch_id) REFERENCES branch(id), CHECK(unit_price_vnd >= 0)
 );

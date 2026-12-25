@@ -147,6 +147,7 @@ public final class EntityMapper {
                 row.put("date_of_birth", e.dateOfBirth);
                 row.put("gender", enumName(e.gender));
                 row.put("phone_e164", e.phoneE164);
+                row.put("cccd", e.cccd);
                 row.put("email", e.email);
                 row.put("address", e.address);
                 row.put("nfc_uid", e.nfcUid);
@@ -342,6 +343,7 @@ public final class EntityMapper {
                 e.dateOfBirth = input.asLocalDate("date_of_birth", e.dateOfBirth);
                 e.gender = input.asEnum(Gender.class, "gender", e.gender);
                 e.phoneE164 = input.asString("phone_e164", e.phoneE164);
+                e.cccd = input.asString("cccd", e.cccd);
                 e.email = input.asString("email", e.email);
                 e.address = input.asString("address", e.address);
                 e.nfcUid = input.asString("nfc_uid", e.nfcUid);

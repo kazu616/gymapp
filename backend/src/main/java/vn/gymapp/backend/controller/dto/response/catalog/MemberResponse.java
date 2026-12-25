@@ -15,6 +15,7 @@ public record MemberResponse(
         @JsonProperty("date_of_birth") LocalDate dateOfBirth,
         String gender,
         @JsonProperty("phone_e164") String phoneE164,
+        @JsonInclude(JsonInclude.Include.NON_NULL) String cccd,
         String email,
         String address,
         String note,

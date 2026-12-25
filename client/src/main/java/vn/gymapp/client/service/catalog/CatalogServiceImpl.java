@@ -64,10 +64,19 @@ public final class CatalogServiceImpl implements CatalogService {
     }
 
     @Override
+    public List<JsonNode> branchesForTenant(String tenantId) throws IOException {
+        return all("branch", List.of(Map.of("field", "tenant_id", "operator", "eq", "value", tenantId, "end", "")));
+    }
+
+    @Override
     public List<JsonNode> all(String resource) throws IOException {
+        return all(resource, List.of());
+    }
+
+    private List<JsonNode> all(String resource, List<Map<String,String>> filters) throws IOException {
         ArrayList<JsonNode> rows = new ArrayList<JsonNode>();
         for (int offset = 0; ; offset += 100) {
-            JsonNode batch = list(resource, "", offset);
+            JsonNode batch = list(resource, "", offset, filters);
             batch.forEach(rows::add);
             if (batch.size() < 100) return rows;
         }

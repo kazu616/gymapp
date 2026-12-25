@@ -18,13 +18,13 @@ public class Equipment {
     @Column(name="branch_id")
     public Long branchId;
 
-    @Column(name="asset_code",length=32)
+    @Column(name="asset_code",length=100)
     public String assetCode;
 
-    @Column(name="name",length=120)
+    @Column(name="name",length=200)
     public String name;
 
-    @Column(name="model_name",length=120)
+    @Column(name="model_name",length=200)
     public String modelName;
 
     @Column(name="status",columnDefinition="enum('ACTIVE','OUT_OF_SERVICE','IN_REPAIR','RETIRED')")

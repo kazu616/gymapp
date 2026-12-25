@@ -9,6 +9,7 @@ public record MemberRequest(
         @JsonProperty("date_of_birth") LocalDate dateOfBirth,
         String gender,
         @JsonProperty("phone_e164") String phoneE164,
+        String cccd,
         String email,
         String address,
         String note,

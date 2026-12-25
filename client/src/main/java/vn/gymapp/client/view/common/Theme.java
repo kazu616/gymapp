@@ -43,6 +43,10 @@ public final class Theme {
     }
 
     public static Font font(int size,int style) { return new Font("Segoe UI",style,size); }
+    public static String required(String caption) {
+        return "<html>" + caption + " <font color='#C62828'>*</font></html>";
+    }
+
     public static JLabel label(String value,int size,int weight,Color color) {
         JLabel label = new JLabel(value);
         label.setFont(font(size,weight));

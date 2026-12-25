@@ -19,9 +19,6 @@ final class ReferenceFields {
     }
 
     private static final Map<String,Source> SOURCES = Map.of(
-            "tenant_id", new Source("tenant", "code", "legal_name"),
-            "branch_id", new Source("branch", "code", "name"),
-            "license_id", new Source("license", "license_uuid", "branch_name"),
             "equipment_id", new Source("equipment", "asset_code", "name"),
             "coach_staff_id", new Source("staff", "access_code", "full_name"),
             "service_ids", new Source("service", "code", "name"));
@@ -45,6 +42,7 @@ final class ReferenceFields {
             // Receptionists can assign a PT without reading the staff directory.
             JTextField code = Theme.input(new JTextField(24));
             code.setText(initial.isBlank() ? "" : "NV" + initial);
+            TextLimits.attach(code, field);
             values.put(field, () -> code.getText().strip().replaceFirst("(?i)^NV", ""));
             return code;
         }
@@ -52,7 +50,6 @@ final class ReferenceFields {
         List<Choice> choices = new ArrayList<>();
         for (JsonNode row : rows) {
             if (coach && !row.path("role").asText().equals("PT")) continue;
-            if (field.equals("license_id") && row.hasNonNull("revoked_at")) continue;
             String label = row.path(source.code()).asText("") + " · " + row.path(source.name()).asText("");
             choices.add(new Choice(row.path("id").asText(), label));
         }

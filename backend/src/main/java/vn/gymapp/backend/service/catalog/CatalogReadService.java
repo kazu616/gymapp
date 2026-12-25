@@ -10,6 +10,7 @@ import static vn.gymapp.backend.util.InputUtil.*;
 import vn.gymapp.backend.exception.Problem;
 import vn.gymapp.backend.model.SessionUser;
 import vn.gymapp.backend.model.enums.Resource;
+import vn.gymapp.backend.model.enums.LicenseStatus;
 import vn.gymapp.backend.service.account.AccessService;
 import vn.gymapp.backend.service.account.StaffQueryService;
 import vn.gymapp.backend.service.dto.catalog.CatalogFilter;
@@ -55,12 +56,24 @@ public class CatalogReadService {
         if (resource == REPAIR || resource == DAY_PASS) addReferenceCodes(resource, branch, candidates);
         if(resource==BRANCH)for(Map<String, Object> row:candidates)
             row.put("tenant_name",catalogAccess.find(TENANT,null,number(row,"tenant_id")).get("legal_name"));
-        if(resource==LICENSE)for(Map<String, Object> row:candidates)
-            row.put("branch_name",catalogAccess.find(BRANCH,null,number(row,"branch_id")).get("name"));
+        if (resource == LICENSE) {
+            Map<Long, Map<String,Object>> branches = new HashMap<>();
+            for (Map<String,Object> row : candidates) {
+                Map<String,Object> location = branches.computeIfAbsent(number(row,"branch_id"),
+                        id -> catalogAccess.find(BRANCH, null, id));
+                row.put("branch_name", location.get("name"));
+                row.put("tenant_id", location.get("tenant_id"));
+                row.put("license_status", LicenseStatus.at((LocalDateTime) row.get("starts_at"),
+                        (LocalDateTime) row.get("expires_at"), (LocalDateTime) row.get("revoked_at"), now).name());
+            }
+        }
         if(user.coach() && resource==MEMBER)candidates=candidates.stream()
                 .filter(row->Objects.equals(row.get("coach_staff_id"),user.id())).toList();
         for(Map<String, Object> row:candidates) {
-            if (resource == MEMBER && !user.coach()) row.put("access_code", row.get("id").toString());
+            if (resource == MEMBER) {
+                row.remove("cccd");
+                if (!user.coach()) row.put("access_code", row.get("id").toString());
+            }
             if(membershipLookup!=null)row.putAll(membershipLookup.filterFields(number(row,"id")));
             if(resource==STAFF)row.put("access_code","NV"+row.get("id"));
         }
@@ -71,6 +84,7 @@ public class CatalogReadService {
                     Object left=a.get(resource.key()),right=b.get(resource.key());
                     return left instanceof Number x&&right instanceof Number y?Long.compare(y.longValue(),x.longValue()):right.toString().compareTo(left.toString());
                 }).skip(offset).limit(100).toList();
+        if (resource == LICENSE) rows.forEach(row -> row.remove("tenant_id"));
         if(membershipLookup!=null)for(Map<String, Object> row:rows) {
             members.memberPlan(membershipLookup,row,now);
             if(user.coach())members.coachView(row);

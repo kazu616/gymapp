@@ -18,13 +18,16 @@ public final class DateSearchInput extends JPanel {
     public DateSearchInput(String initial,String accessibleName) {
         super(new BorderLayout(4,0));setOpaque(false);
         input.getAccessibleContext().setAccessibleName(accessibleName);
-        input.setToolTipText("dd/mm/yyyy hoặc yyyy-mm-dd; để trống để bỏ giới hạn");
+        input.setToolTipText("Chọn trên lịch hoặc nhập ngày theo dạng dd/mm/yyyy");
         if(!initial.isBlank()) {
             try {input.setText(LocalDate.parse(initial.substring(0,10)).format(FORMAT));}
             catch(DateTimeException|IndexOutOfBoundsException ignored){input.setText(initial);}
         }
         add(input,BorderLayout.CENTER);
-        JButton open = Theme.button("▦",false);open.setToolTipText("Chọn ngày");open.getAccessibleContext().setAccessibleName("Chọn "+accessibleName);
+        JButton open = Theme.button("",false);
+        open.setIcon(new MonthPicker.CalendarIcon());
+        open.setToolTipText("Chọn ngày");
+        open.getAccessibleContext().setAccessibleName("Chọn "+accessibleName);
         open.addActionListener(e->{
             try {if(!input.getText().isBlank())shown=YearMonth.from(LocalDate.parse(value()));}catch(DateTimeException ignored){}
             render();popup.show(open,0,open.getHeight()+4);

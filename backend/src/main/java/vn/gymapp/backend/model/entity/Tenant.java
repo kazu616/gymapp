@@ -16,19 +16,19 @@ public class Tenant {
     @Column(name="id")
     public Long id;
 
-    @Column(name="code",length=32)
+    @Column(name="code",length=100)
     public String code;
 
-    @Column(name="legal_name",length=160)
+    @Column(name="legal_name",length=200)
     public String legalName;
 
-    @Column(name="tax_code",length=20)
+    @Column(name="tax_code",length=100)
     public String taxCode;
 
-    @Column(name="billing_address",length=255)
+    @Column(name="billing_address",length=500)
     public String billingAddress;
 
-    @Column(name="representative_name",length=120)
+    @Column(name="representative_name",length=200)
     public String representativeName;
 
     @Column(name="representative_phone",length=20)

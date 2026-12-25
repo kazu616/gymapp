@@ -49,6 +49,7 @@ public final class FormDialog {
         form.setBackground(Theme.WHITE);
         form.setBorder(BorderFactory.createEmptyBorder(16,20,16,20));
         int index=0;
+        RequiredFields requirements = new RequiredFields(resource, row != null && !names.contains("period_month"), fields);
         for(String name:names) {
             JsonNode value = row == null ? null : row.path(name);
             String initial = value != null && value.isNumber()
@@ -58,26 +59,47 @@ public final class FormDialog {
             JComponent editor = ReferenceFields.supports(name)
                     ? ReferenceFields.editor(name, initial, options.references().get(name), fields)
                     : createEditor(name, initial, options.banks(), fields);
-            addField(form, resource, name, editor, index++);
+            JLabel label = addField(form, resource, name, editor, index++);
+            requirements.register(name, label, editor);
         }
+        requirements.refresh();
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT,10,12));
         buttons.setBackground(Theme.WHITE);
-        JButton save = Theme.button("Lưu thay đổi",true);
+        boolean revoking = "license".equals(resource) && names.contains("note");
+        boolean creatingAccount = resource.equals("branch-manager") || resource.equals("tenant-owner");
+        JButton save = Theme.button(revoking ? "Xác nhận thu hồi" : creatingAccount ? "Tạo tài khoản" : "Lưu thay đổi",true);
         JButton cancel = Theme.button("Đóng",false);
         buttons.add(cancel);
         buttons.add(save);
         cancel.addActionListener(e->dialog.dispose());
         save.addActionListener(e->{
             LinkedHashMap<String, Object> values = new LinkedHashMap<String,Object>();
-            fields.forEach((name,read)->{
-                String value=read.get();
+            for (Map.Entry<String,Supplier<String>> field : fields.entrySet()) {
+                String name = field.getKey();
+                String value;
+                try {
+                    value = field.getValue().get();
+                } catch (java.time.DateTimeException error) {
+                    window.message("Kiểm tra ngày và giờ của trường " + Vietnamese.label(resource, name) + ".");
+                    return;
+                }
+                if (name.equals("cccd") && !value.isEmpty() && !value.matches("[0-9]{12}")) {
+                    window.message("Số CCCD phải gồm đúng 12 chữ số hoặc để trống.");
+                    return;
+                }
+                if (value.isBlank() && requirements.required(name)) {
+                    window.message("Vui lòng nhập hoặc chọn " + Vietnamese.label(resource, name) + ".");
+                    return;
+                }
                 if(!value.isEmpty()) values.put(name,value);
                 else if(row!=null && row.has(name)) values.put(name,null);
-            });
+            }
             window.run(()->command.execute(values),result->{
                 dialog.dispose();
                 complete.run();
-                if ("staff".equals(resource)) {
+                if (creatingAccount) {
+                    window.message("Đã tạo tài khoản " + values.get("username") + ".");
+                } else if ("staff".equals(resource)) {
                     window.message("Đã lưu thông tin nhân viên.");
                 } else {
                     window.message("Đã thực hiện.");
@@ -85,8 +107,11 @@ public final class FormDialog {
             },save);
         });
         JScrollPane scroll = Theme.scroll(form);
-        scroll.setPreferredSize(new Dimension(550,Math.min(560,form.getPreferredSize().height)));
+        int width = Math.min(window.getWidth() - 48, Math.max(560, form.getPreferredSize().width + 24));
+        scroll.setPreferredSize(new Dimension(width,Math.min(510,form.getPreferredSize().height)));
         JLabel heading = Theme.label(title,20,Font.BOLD,Theme.INK);
+        heading.setToolTipText(title);
+        heading.setPreferredSize(new Dimension(width, 54));
         heading.setOpaque(true);
         heading.setBackground(Theme.WHITE);
         heading.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0,0,1,0,Theme.LINE),
@@ -94,7 +119,7 @@ public final class FormDialog {
         dialog.add(heading,BorderLayout.NORTH);
         dialog.add(scroll,BorderLayout.CENTER);
         dialog.add(buttons,BorderLayout.SOUTH);
-        dialog.getRootPane().setDefaultButton(save);
+        if (!revoking) dialog.getRootPane().setDefaultButton(save);
         dialog.pack();
         dialog.setLocationRelativeTo(window);
         dialog.setVisible(true);
@@ -102,10 +127,33 @@ public final class FormDialog {
 
     private JComponent createEditor(String name, String initial, List<BankResponse> banks,
                                     Map<String, java.util.function.Supplier<String>> fields) {
-        if (SalaryField.supports(name)) {
-            SalaryField salary = Theme.input(new SalaryField(initial));
-            fields.put(name, salary::amount);
-            return salary;
+        if (Vietnamese.calendarDate(name)) {
+            DateSearchInput calendar = new DateSearchInput(initial, Vietnamese.label(name));
+            if (!name.endsWith("_at")) {
+                fields.put(name, calendar::value);
+                return calendar;
+            }
+            JTextField time = Theme.input(new JTextField(6));
+            time.setText(initial.length() > 10 ? initial.substring(11) : "00:00");
+            time.setToolTipText("Giờ và phút (hh:mm)");
+            JPanel pair = Theme.panel(new BorderLayout(8, 0));
+            pair.add(calendar, BorderLayout.CENTER);
+            pair.add(time, BorderLayout.EAST);
+            fields.put(name, () -> {
+                String date = calendar.value();
+                return date.isEmpty() ? "" : date + "T" + java.time.LocalTime.parse(time.getText().strip());
+            });
+            return pair;
+        }
+        if (TextLimits.multiline(name)) {
+            JTextArea area = Theme.input(new JTextArea(initial, 3, 22));
+            fields.put(name, () -> area.getText().strip());
+            return TextLimits.area(area, name);
+        }
+        if (MoneyField.supports(name)) {
+            MoneyField amount = Theme.input(new MoneyField(initial));
+            fields.put(name, amount::amount);
+            return amount;
         }
         if (name.equals("period_month")) {
             YearMonth month = initial.isBlank() ? YearMonth.now() : YearMonth.from(LocalDate.parse(initial));
@@ -129,8 +177,11 @@ public final class FormDialog {
             for(int i=0;i<combo.getItemCount();i++) if(combo.getItemAt(i).value().equals(selected)) combo.setSelectedIndex(i);
             fields.put(name,()->((Option)combo.getSelectedItem()).value());editor=combo;
         } else if(options.isEmpty()) {
-            JTextField input = Theme.input(name.equals("password")?new JPasswordField(24):new JTextField(24));
-            if(!name.equals("password")) input.setText(initial);
+            JTextField input = Theme.input(name.equals("password")?new JPasswordField(18):new JTextField(18));
+            if (!name.equals("password") && !TextLimits.isCode(name)) input.setText(initial);
+            if (!Vietnamese.dateOrTime(name) && !name.endsWith("_vnd")
+                    && !Set.of("water_m3", "electricity_kwh", "duration_value").contains(name)) TextLimits.attach(input, name);
+            if (TextLimits.isCode(name)) input.setText(initial);
             fields.put(name,()->readInput(input));
             editor=input;
         } else {
@@ -147,8 +198,9 @@ public final class FormDialog {
         return editor;
     }
 
-    private void addField(JPanel form, String resource, String name, JComponent editor, int index) {
-        JLabel label = Theme.label(Vietnamese.label(resource,name),14,Font.BOLD,Theme.INK);
+    private JLabel addField(JPanel form, String resource, String name, JComponent editor, int index) {
+        String caption = resource.equals("license") && name.equals("note") ? "Lý do thu hồi" : Vietnamese.label(resource,name);
+        JLabel label = Theme.label(caption,14,Font.BOLD,Theme.INK);
         label.setLabelFor(editor);
         GridBagConstraints left = new GridBagConstraints();
         left.gridy=index;
@@ -162,6 +214,10 @@ public final class FormDialog {
         right.fill=GridBagConstraints.HORIZONTAL;
         right.insets=new Insets(5,0,5,0);
         String hint = name.equals("period_month") ? "" : Vietnamese.hint(name);
+        if (TextLimits.isCode(name)) hint = "Tự bỏ dấu và đổi khoảng trắng thành dấu gạch dưới (_).";
+        if (name.equals("starts_at")) hint = "Để trống ngày để bắt đầu ngay khi cấp.";
+        if (name.equals("password") && (resource.equals("branch-manager") || resource.equals("tenant-owner")))
+            hint = "Tối thiểu 8 ký tự";
         if(hint.isEmpty()) form.add(editor,right);
         else {
             JPanel group = Theme.panel(new BorderLayout(0,4));
@@ -169,6 +225,7 @@ public final class FormDialog {
             group.add(Theme.label(hint,11,Font.PLAIN,Theme.MUTED),BorderLayout.SOUTH);
             form.add(group,right);
         }
+        return label;
     }
 
     private record Option(String value,String label) {

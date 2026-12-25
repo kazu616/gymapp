@@ -12,7 +12,7 @@ public enum Resource {
     REPAIR("equipment_id", "started_at", "finished_at", "cost_vnd", "note"),
     SERVICE("code", "name", "description", "is_active"),
     LICENSE("license_uuid", "starts_at", "expires_at", "amount_vnd", "payment_method", "paid_at", "issued_at", "revoked_at", "revocation_note"),
-    MEMBER("coach_staff_id", "full_name", "date_of_birth", "gender", "phone_e164", "email", "address", "note", "is_active"),
+    MEMBER("coach_staff_id", "full_name", "date_of_birth", "gender", "phone_e164", "cccd", "email", "address", "note", "is_active"),
     MEMBERSHIP("member_id", "plan_id", "renewed_from_id", "starts_at", "ends_at", "paid_at", "paid_amount_vnd", "payment_method", "voided_at", "void_reason", "upgraded_from_id", "credit_amount_vnd", "superseded_at"),
     PLAN("code", "name", "kind", "duration_value", "duration_unit", "access_windows", "list_price_vnd", "description", "is_active"),
     STAFF("full_name", "date_of_birth", "gender", "phone", "email", "address", "role", "monthly_salary_vnd", "hired_on", "shift_starts_at", "shift_ends_at", "username", "is_active"),

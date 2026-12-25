@@ -47,7 +47,7 @@ public class LicenseSale {
     @Column(name="revoked_at")
     public LocalDateTime revokedAt;
 
-    @Column(name="revocation_note",length=255)
+    @Column(name="revocation_note",length=500)
     public String revocationNote;
 
     @Column(name="created_at",insertable=false,updatable=false)

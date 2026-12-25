@@ -24,5 +24,7 @@ public interface CatalogService {
 
     List<JsonNode> availableBranches() throws IOException;
 
+    List<JsonNode> branchesForTenant(String tenantId) throws IOException;
+
     List<JsonNode> all(String resource) throws IOException;
 }

@@ -21,7 +21,7 @@ public class Member {
     @Column(name="coach_staff_id")
     public Long coachStaffId;
 
-    @Column(name="full_name",length=120)
+    @Column(name="full_name",length=200)
     public String fullName;
 
     @Column(name="date_of_birth")
@@ -34,10 +34,13 @@ public class Member {
     @Column(name="phone_e164",length=20)
     public String phoneE164;
 
+    @Column(name="cccd",length=12)
+    public String cccd;
+
     @Column(name="email",length=254)
     public String email;
 
-    @Column(name="address",length=255)
+    @Column(name="address",length=500)
     public String address;
 
     @Column(name="nfc_uid",length=64)

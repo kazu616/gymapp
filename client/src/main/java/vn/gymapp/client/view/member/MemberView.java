@@ -16,7 +16,7 @@ public final class MemberView extends BaseTableView {
     private final PaymentService paymentService;
 
     public MemberView(Window window, CatalogService catalogService, String title, MemberService memberService, PaymentService paymentService) {
-        super(window, catalogService, "member", title, List.of("full_name", "date_of_birth", "gender", "phone_e164",
+        super(window, catalogService, "member", title, List.of("full_name", "date_of_birth", "gender", "phone_e164", "cccd",
                 "email", "address", "coach_staff_id", "note",
                 "is_active"));
         this.memberService = memberService;

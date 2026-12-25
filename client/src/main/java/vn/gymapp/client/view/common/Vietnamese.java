@@ -46,6 +46,7 @@ public final class Vietnamese {
             Map.entry("payment_methods","Phương thức thanh toán"),
             Map.entry("payment_method","Phương thức thanh toán"),
             Map.entry("license_uuid","Mã giấy phép"),
+            Map.entry("license_status","Trạng thái giấy phép"),
             Map.entry("license_id","Giấy phép"),
             Map.entry("starts_at","Bắt đầu hiệu lực"),
             Map.entry("expires_at","Hết hiệu lực"),
@@ -60,6 +61,7 @@ public final class Vietnamese {
             Map.entry("gender","Giới tính"),
             Map.entry("phone","Số điện thoại"),
             Map.entry("phone_e164","Số điện thoại"),
+            Map.entry("cccd","Số CCCD"),
             Map.entry("email","Email"),
             Map.entry("nfc_uid","Mã ra vào"),Map.entry("access_code","Mã vào phòng"),
             Map.entry("coach_staff_id","PT phụ trách"),
@@ -191,6 +193,13 @@ public final class Vietnamese {
     }
 
     public static String option(String key,String code) {
+        if (key.equals("license_status")) return switch (code) {
+            case "SCHEDULED" -> "Chưa có hiệu lực";
+            case "ACTIVE" -> "Đang hoạt động";
+            case "REVOKED" -> "Đã thu hồi";
+            case "EXPIRED" -> "Đã hết hạn";
+            default -> "—";
+        };
         if(code.isEmpty()) return "Không xác định";
         if(key.equals("is_active")) return code.equals("true")?"Đang hoạt động":"Đã ngừng";
         return String.join(" · ",Arrays.stream(code.split(",")).map(v->VALUES.getOrDefault(v,v)).toList());
@@ -210,6 +219,7 @@ public final class Vietnamese {
     public static String format(String key,JsonNode value) {
         String data=raw(value);
         if(data.isEmpty()) return "—";
+        if (key.equals("license_status")) return option(key, data);
         if(key.equals("membership_status")) return switch(data) {
             case "CURRENT" -> "Đang tập";
             case "SCHEDULED" -> "Chờ hiệu lực";
@@ -250,10 +260,15 @@ public final class Vietnamese {
     }
 
     public static String hint(String key) {
-        if(DATE_FIELDS.contains(key) || key.equals("period_month")) return "yyyy-mm-dd";
+        if (key.equals("cccd")) return "12 chữ số, có thể để trống";
+        if(DATE_FIELDS.contains(key)) return "dd/mm/yyyy";
         if(TIME_FIELDS.contains(key)) return "hh:mm";
-        if(key.endsWith("_at")) return "yyyy-mm-ddThh:mm";
+        if(key.endsWith("_at")) return "dd/mm/yyyy  ·  hh:mm";
         return "";
+    }
+
+    static boolean calendarDate(String key) {
+        return DATE_FIELDS.contains(key) || (key.endsWith("_at") && !TIME_FIELDS.contains(key));
     }
 
     public static boolean dateOrTime(String key) {

@@ -103,7 +103,7 @@ public final class MonthPicker {
         button.getAccessibleContext().setAccessibleName(label);
     }
 
-    private static final class CalendarIcon implements Icon {
+    static final class CalendarIcon implements Icon {
         @Override public int getIconWidth() { return 16; }
         @Override public int getIconHeight() { return 16; }
 

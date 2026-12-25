@@ -99,7 +99,10 @@ public class CatalogMapper {
                 if (body.has("is_active")) values.put("is_active", dto.isActive());
             }
             case MEMBER -> {
+                if (body.hasNonNull("cccd") && !body.get("cccd").isTextual())
+                    throw Problem.invalid("Số CCCD phải là chuỗi 12 chữ số.");
                 MemberRequest dto = mapper.convertValue(body, MemberRequest.class);
+                if (body.has("cccd")) values.put("cccd", dto.cccd());
                 if (body.has("coach_staff_id")) values.put("coach_staff_id", dto.coachStaffId());
                 if (body.has("full_name")) values.put("full_name", dto.fullName());
                 if (body.has("date_of_birth")) values.put("date_of_birth", dto.dateOfBirth());

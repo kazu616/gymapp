@@ -14,13 +14,14 @@ public final class ScanView extends JPanel {
         setOpaque(false);
         JPanel card = Theme.card(new BorderLayout(0,14));
         JTextField input = Theme.input(new JTextField(22));
+        vn.gymapp.client.view.common.TextLimits.attach(input, "access_code");
         input.getAccessibleContext().setAccessibleName("Mã ra vào");
         JButton scan = Theme.button("Ghi lượt",true);
         JLabel result = Theme.label("Quét NFC, QR hoặc nhập mã rồi nhấn Enter.",14,Font.PLAIN,Theme.MUTED);
         JPanel controls = Theme.panel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         controls.add(input);
         controls.add(scan);
-        card.add(Theme.label("Mã hội viên / khách tập ngày / nhân viên",17,Font.BOLD,Theme.INK),BorderLayout.NORTH);
+        card.add(Theme.label(Theme.required("Mã hội viên / khách tập ngày / nhân viên"),17,Font.BOLD,Theme.INK),BorderLayout.NORTH);
         card.add(controls,BorderLayout.CENTER);
         card.add(result,BorderLayout.SOUTH);
         add(card,BorderLayout.NORTH);

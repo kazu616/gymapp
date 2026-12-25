@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import static vn.gymapp.backend.model.enums.Resource.*;
 import vn.gymapp.backend.exception.Problem;
 import vn.gymapp.backend.model.enums.ErrorCode;
+import vn.gymapp.backend.model.enums.LicenseStatus;
 import vn.gymapp.backend.service.catalog.CatalogDataService;
 import vn.gymapp.backend.service.dto.license.IssueLicenseCommand;
 import vn.gymapp.backend.service.dto.license.LicenseData;
@@ -121,12 +122,15 @@ public class LicenseService {
 
     @Transactional(isolation=Isolation.READ_COMMITTED)
     public void revoke(long id,LocalDateTime now,String note) {
+        InputUtil.validateLength("revocation_note", note);
         Map<String, Object> row = catalog.find(LICENSE,null,id);
         if(row==null) throw Problem.missing("Không tìm thấy license.");
         long branch=InputUtil.number(row,"branch_id");
         catalog.lockBranch(branch);
         row=catalog.find(LICENSE,branch,id);
-        if(row.get("revoked_at")!=null) return;
+        LicenseStatus status = LicenseStatus.at((LocalDateTime) row.get("starts_at"),
+                (LocalDateTime) row.get("expires_at"), (LocalDateTime) row.get("revoked_at"), now);
+        if (status != LicenseStatus.ACTIVE) throw Problem.conflict("Chỉ có thể thu hồi giấy phép đang có hiệu lực.");
         LinkedHashMap<String, Object> changes = new LinkedHashMap<String,Object>();
         changes.put("revoked_at",now);
         changes.put("revocation_note",note);

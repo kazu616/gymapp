@@ -17,10 +17,10 @@ public class GymService {
     @Column(name="branch_id")
     public Long branchId;
 
-    @Column(name="code",length=32)
+    @Column(name="code",length=100)
     public String code;
 
-    @Column(name="name",length=100)
+    @Column(name="name",length=200)
     public String name;
 
     @Column(name="description",length=500)

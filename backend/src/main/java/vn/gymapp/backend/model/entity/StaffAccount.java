@@ -22,7 +22,7 @@ public class StaffAccount {
     @Column(name="tenant_id")
     public Long tenantId;
 
-    @Column(name="full_name",length=120)
+    @Column(name="full_name",length=200)
     public String fullName;
 
     @Column(name="date_of_birth")
@@ -38,7 +38,7 @@ public class StaffAccount {
     @Column(name="email",length=254)
     public String email;
 
-    @Column(name="address",length=255)
+    @Column(name="address",length=500)
     public String address;
 
     @Column(name="role",columnDefinition="enum('PLATFORM_ADMIN','TENANT_ADMIN','BRANCH_ADMIN','PT','ATTENDANT')")
@@ -60,7 +60,7 @@ public class StaffAccount {
     @Column(name="nfc_uid",length=64)
     public String nfcUid;
 
-    @Column(name="username",length=64)
+    @Column(name="username",length=200)
     public String username;
 
     @Column(name="password_hash",length=255)

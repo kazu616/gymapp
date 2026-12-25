@@ -2,6 +2,7 @@ package vn.gymapp.backend.util;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
+import java.text.Normalizer;
 import java.time.*;
 import java.util.Locale;
 import java.util.Map;
@@ -9,6 +10,33 @@ import vn.gymapp.backend.exception.Problem;
 
 public final class InputUtil {
     private InputUtil() {}
+
+    public static String catalogText(String field, String value) {
+        String normalized = switch (field) {
+            case "code", "asset_code", "tax_code" -> Normalizer.normalize(value, Normalizer.Form.NFD)
+                    .replaceAll("\\p{M}+", "")
+                    .replace('đ', 'd').replace('Đ', 'D')
+                    .replaceAll("(?U)\\s", "_");
+            default -> value.trim();
+        };
+        validateLength(field, normalized);
+        return normalized.isEmpty() ? null : normalized;
+    }
+
+    public static void validateLength(String key, String value) {
+        if (value == null) return;
+        int limit = switch (key) {
+            case "code", "asset_code", "tax_code" -> 100;
+            case "note", "description", "revocation_note", "address", "billing_address" -> 500;
+            case "phone", "representative_phone", "phone_e164" -> 20;
+            case "bank_account_no" -> 34;
+            case "name", "full_name", "legal_name", "model_name", "representative_name",
+                    "username", "email", "representative_email", "bank_account_holder" -> 200;
+            default -> Integer.MAX_VALUE;
+        };
+        if (value.codePointCount(0, value.length()) > limit)
+            throw Problem.invalid("Nội dung vượt quá giới hạn " + limit + " ký tự.");
+    }
 
     public static String text(Map<String,Object> data, String key) {
         Object value=data.get(key);
@@ -19,6 +47,7 @@ public final class InputUtil {
 
     public static String required(String value, String key) {
         if (value == null || value.isBlank()) throw Problem.invalid("Cần nhập " + key + ".");
+        validateLength(key, value);
         return value.trim();
     }
 

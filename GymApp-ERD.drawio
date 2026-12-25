@@ -147,6 +147,9 @@
         <mxCell id="attribute-46" value="" edge="1" parent="1" source="member" target="a-member-phone_e164" style="html=1;endArrow=none;startArrow=none;strokeColor=#246A54;opacity=50;strokeWidth=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
+        <mxCell id="attribute-member-cccd" value="" edge="1" parent="1" source="member" target="a-member-cccd" style="html=1;endArrow=none;startArrow=none;strokeColor=#246A54;opacity=50;strokeWidth=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
         <mxCell id="attribute-47" value="" edge="1" parent="1" source="member" target="a-member-date_of_birth" style="html=1;endArrow=none;startArrow=none;strokeColor=#246A54;opacity=50;strokeWidth=1;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
@@ -829,6 +832,9 @@
         <mxCell id="a-member-phone_e164" value="phone_e164" style="ellipse;perimeter=ellipsePerimeter;html=1;align=center;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Consolas;fontSize=15;fontColor=#246A54;strokeColor=#246A54;strokeWidth=1.05;fillColor=#EAF6EF;" vertex="1" parent="1">
           <mxGeometry x="1052" y="919" width="106" height="38" as="geometry" />
         </mxCell>
+        <mxCell id="a-member-cccd" value="cccd" style="ellipse;perimeter=ellipsePerimeter;html=1;align=center;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Consolas;fontSize=15;fontColor=#246A54;strokeColor=#246A54;strokeWidth=1.05;fillColor=#EAF6EF;" vertex="1" parent="1">
+          <mxGeometry x="959" y="919" width="82" height="38" as="geometry" />
+        </mxCell>
         <mxCell id="a-member-date_of_birth" value="date_of_birth" style="ellipse;perimeter=ellipsePerimeter;html=1;align=center;verticalAlign=middle;whiteSpace=nowrap;fontFamily=Consolas;fontSize=15;fontColor=#246A54;strokeColor=#246A54;strokeWidth=1.05;fillColor=#EAF6EF;" vertex="1" parent="1">
           <mxGeometry x="720" y="751" width="130" height="38" as="geometry" />
         </mxCell>
@@ -1335,7 +1341,7 @@
         <mxCell id="tenant-r2-c0" value="code" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="tenant">
           <mxGeometry x="0" y="100" width="156" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="tenant-r2-c1" value="VARCHAR(32)" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="tenant">
+        <mxCell id="tenant-r2-c1" value="VARCHAR(100)" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="tenant">
           <mxGeometry x="156" y="100" width="220" height="23" as="geometry" />
         </mxCell>
         <mxCell id="tenant-r2-c2" value="UQ · NN" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#233B68;fontStyle=0;" vertex="1" parent="tenant">
@@ -1347,7 +1353,7 @@
         <mxCell id="tenant-r3-c0" value="legal_name" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="tenant">
           <mxGeometry x="0" y="123" width="156" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="tenant-r3-c1" value="VARCHAR(160)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="tenant">
+        <mxCell id="tenant-r3-c1" value="VARCHAR(200)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="tenant">
           <mxGeometry x="156" y="123" width="220" height="23" as="geometry" />
         </mxCell>
         <mxCell id="tenant-r3-c2" value="NN" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#233B68;fontStyle=0;" vertex="1" parent="tenant">
@@ -1359,7 +1365,7 @@
         <mxCell id="tenant-r4-c0" value="tax_code" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="tenant">
           <mxGeometry x="0" y="146" width="156" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="tenant-r4-c1" value="VARCHAR(20)" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="tenant">
+        <mxCell id="tenant-r4-c1" value="VARCHAR(100)" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="tenant">
           <mxGeometry x="156" y="146" width="220" height="23" as="geometry" />
         </mxCell>
         <mxCell id="tenant-r4-c2" value="NULL" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#233B68;fontStyle=0;" vertex="1" parent="tenant">
@@ -1371,7 +1377,7 @@
         <mxCell id="tenant-r5-c0" value="billing_address" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="tenant">
           <mxGeometry x="0" y="169" width="156" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="tenant-r5-c1" value="VARCHAR(255)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="tenant">
+        <mxCell id="tenant-r5-c1" value="VARCHAR(500)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="tenant">
           <mxGeometry x="156" y="169" width="220" height="23" as="geometry" />
         </mxCell>
         <mxCell id="tenant-r5-c2" value="NULL" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#233B68;fontStyle=0;" vertex="1" parent="tenant">
@@ -1383,7 +1389,7 @@
         <mxCell id="tenant-r6-c0" value="representative_name" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="tenant">
           <mxGeometry x="0" y="192" width="156" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="tenant-r6-c1" value="VARCHAR(120)" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="tenant">
+        <mxCell id="tenant-r6-c1" value="VARCHAR(200)" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="tenant">
           <mxGeometry x="156" y="192" width="220" height="23" as="geometry" />
         </mxCell>
         <mxCell id="tenant-r6-c2" value="NN" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#233B68;fontStyle=0;" vertex="1" parent="tenant">
@@ -1485,7 +1491,7 @@
         <mxCell id="branch-r3-c0" value="code" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="branch">
           <mxGeometry x="0" y="123" width="156" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="branch-r3-c1" value="VARCHAR(32)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="branch">
+        <mxCell id="branch-r3-c1" value="VARCHAR(100)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="branch">
           <mxGeometry x="156" y="123" width="220" height="23" as="geometry" />
         </mxCell>
         <mxCell id="branch-r3-c2" value="UQ+ · NN" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#233B68;fontStyle=0;" vertex="1" parent="branch">
@@ -1497,7 +1503,7 @@
         <mxCell id="branch-r4-c0" value="name" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="branch">
           <mxGeometry x="0" y="146" width="156" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="branch-r4-c1" value="VARCHAR(160)" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="branch">
+        <mxCell id="branch-r4-c1" value="VARCHAR(200)" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="branch">
           <mxGeometry x="156" y="146" width="220" height="23" as="geometry" />
         </mxCell>
         <mxCell id="branch-r4-c2" value="NN" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#233B68;fontStyle=0;" vertex="1" parent="branch">
@@ -1509,7 +1515,7 @@
         <mxCell id="branch-r5-c0" value="address" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="branch">
           <mxGeometry x="0" y="169" width="156" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="branch-r5-c1" value="VARCHAR(255)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="branch">
+        <mxCell id="branch-r5-c1" value="VARCHAR(500)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="branch">
           <mxGeometry x="156" y="169" width="220" height="23" as="geometry" />
         </mxCell>
         <mxCell id="branch-r5-c2" value="NULL" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#233B68;fontStyle=0;" vertex="1" parent="branch">
@@ -1581,7 +1587,7 @@
         <mxCell id="branch-r11-c0" value="bank_account_holder" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="branch">
           <mxGeometry x="0" y="307" width="156" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="branch-r11-c1" value="VARCHAR(120)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="branch">
+        <mxCell id="branch-r11-c1" value="VARCHAR(200)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="branch">
           <mxGeometry x="156" y="307" width="220" height="23" as="geometry" />
         </mxCell>
         <mxCell id="branch-r11-c2" value="NULL" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#233B68;fontStyle=0;" vertex="1" parent="branch">
@@ -1776,7 +1782,7 @@
         <mxCell id="license_sale-r11-c1" value="DATETIME(3)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="license_sale">
           <mxGeometry x="156" y="307" width="220" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="license_sale-r12-c1" value="VARCHAR(255)" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="license_sale">
+        <mxCell id="license_sale-r12-c1" value="VARCHAR(500)" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="license_sale">
           <mxGeometry x="156" y="330" width="220" height="23" as="geometry" />
         </mxCell>
         <mxCell id="license_sale-r13-c1" value="DATETIME(3)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="license_sale">
@@ -1845,7 +1851,7 @@
         <mxCell id="staff_account-r4-c0" value="full_name" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="staff_account">
           <mxGeometry x="0" y="146" width="156" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="staff_account-r4-c1" value="VARCHAR(120)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="staff_account">
+        <mxCell id="staff_account-r4-c1" value="VARCHAR(200)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="staff_account">
           <mxGeometry x="156" y="146" width="220" height="23" as="geometry" />
         </mxCell>
         <mxCell id="staff_account-r4-c2" value="NN" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#233B68;fontStyle=0;" vertex="1" parent="staff_account">
@@ -1905,7 +1911,7 @@
         <mxCell id="staff_account-r9-c0" value="address" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="staff_account">
           <mxGeometry x="0" y="261" width="156" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="staff_account-r9-c1" value="VARCHAR(255)" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="staff_account">
+        <mxCell id="staff_account-r9-c1" value="VARCHAR(500)" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="staff_account">
           <mxGeometry x="156" y="261" width="220" height="23" as="geometry" />
         </mxCell>
         <mxCell id="staff_account-r9-c2" value="NULL" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#233B68;fontStyle=0;" vertex="1" parent="staff_account">
@@ -1989,7 +1995,7 @@
         <mxCell id="staff_account-r16-c0" value="username" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="staff_account">
           <mxGeometry x="0" y="422" width="156" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="staff_account-r16-c1" value="VARCHAR(64)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="staff_account">
+        <mxCell id="staff_account-r16-c1" value="VARCHAR(200)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="staff_account">
           <mxGeometry x="156" y="422" width="220" height="23" as="geometry" />
         </mxCell>
         <mxCell id="staff_account-r16-c2" value="UQ NULL" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#233B68;fontStyle=0;" vertex="1" parent="staff_account">
@@ -2061,7 +2067,7 @@
           <mxGeometry x="36" y="63" width="1988" height="30" as="geometry" />
         </mxCell>
         <mxCell id="member" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#126552;strokeWidth=1.5;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
-          <mxGeometry x="36" y="116" width="632" height="376" as="geometry" />
+          <mxGeometry x="36" y="116" width="632" height="399" as="geometry" />
         </mxCell>
         <mxCell id="member-head" value="&lt;b&gt;member&lt;/b&gt;&lt;br/&gt;Hội viên có hồ sơ" style="html=1;fillColor=#126552;strokeColor=none;fontColor=#FFFFFF;fontFamily=Arial;fontSize=16;align=left;spacingLeft=12;verticalAlign=middle;" vertex="1" parent="member">
           <mxGeometry x="0" y="0" width="632" height="54" as="geometry" />
@@ -2117,7 +2123,7 @@
         <mxCell id="member-r4-c0" value="full_name" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="member">
           <mxGeometry x="0" y="146" width="156" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="member-r4-c1" value="VARCHAR(120)" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="member">
+        <mxCell id="member-r4-c1" value="VARCHAR(200)" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="member">
           <mxGeometry x="156" y="146" width="220" height="23" as="geometry" />
         </mxCell>
         <mxCell id="member-r4-c2" value="NN" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#126552;fontStyle=0;" vertex="1" parent="member">
@@ -2177,7 +2183,7 @@
         <mxCell id="member-r9-c0" value="address" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="member">
           <mxGeometry x="0" y="261" width="156" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="member-r9-c1" value="VARCHAR(255)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="member">
+        <mxCell id="member-r9-c1" value="VARCHAR(500)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="member">
           <mxGeometry x="156" y="261" width="220" height="23" as="geometry" />
         </mxCell>
         <mxCell id="member-r9-c2" value="NULL" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#126552;fontStyle=0;" vertex="1" parent="member">
@@ -2225,14 +2231,26 @@
         <mxCell id="member-r13-c0" value="created_at" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="member">
           <mxGeometry x="0" y="353" width="156" height="23" as="geometry" />
         </mxCell>
+        <mxCell id="member-r14-c0" value="cccd" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="member">
+          <mxGeometry x="0" y="376" width="156" height="23" as="geometry" />
+        </mxCell>
         <mxCell id="member-r13-c1" value="DATETIME(3)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="member">
           <mxGeometry x="156" y="353" width="220" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="member-r14-c1" value="VARCHAR(12)" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="member">
+          <mxGeometry x="156" y="376" width="220" height="23" as="geometry" />
         </mxCell>
         <mxCell id="member-r13-c2" value="NN" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#126552;fontStyle=0;" vertex="1" parent="member">
           <mxGeometry x="376" y="353" width="116" height="23" as="geometry" />
         </mxCell>
+        <mxCell id="member-r14-c2" value="UQ+ · NULL" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#126552;fontStyle=0;" vertex="1" parent="member">
+          <mxGeometry x="376" y="376" width="116" height="23" as="geometry" />
+        </mxCell>
         <mxCell id="member-r13-c3" value="" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="member">
           <mxGeometry x="492" y="353" width="140" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="member-r14-c3" value="12 số / chi nhánh" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="member">
+          <mxGeometry x="492" y="376" width="140" height="23" as="geometry" />
         </mxCell>
         <mxCell id="plan" value="" style="rounded=0;html=1;fillColor=#FFFFFF;strokeColor=#126552;strokeWidth=1.5;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
           <mxGeometry x="714" y="116" width="632" height="353" as="geometry" />
@@ -2279,7 +2297,7 @@
         <mxCell id="plan-r3-c0" value="code" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="plan">
           <mxGeometry x="0" y="123" width="156" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="plan-r3-c1" value="VARCHAR(32)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="plan">
+        <mxCell id="plan-r3-c1" value="VARCHAR(100)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="plan">
           <mxGeometry x="156" y="123" width="220" height="23" as="geometry" />
         </mxCell>
         <mxCell id="plan-r3-c2" value="UQ+ · NN" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#126552;fontStyle=0;" vertex="1" parent="plan">
@@ -2291,7 +2309,7 @@
         <mxCell id="plan-r4-c0" value="name" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="plan">
           <mxGeometry x="0" y="146" width="156" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="plan-r4-c1" value="VARCHAR(120)" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="plan">
+        <mxCell id="plan-r4-c1" value="VARCHAR(200)" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="plan">
           <mxGeometry x="156" y="146" width="220" height="23" as="geometry" />
         </mxCell>
         <mxCell id="plan-r4-c2" value="NN" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#126552;fontStyle=0;" vertex="1" parent="plan">
@@ -2441,7 +2459,7 @@
         <mxCell id="service-r3-c0" value="code" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="service">
           <mxGeometry x="0" y="123" width="156" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="service-r3-c1" value="VARCHAR(32)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="service">
+        <mxCell id="service-r3-c1" value="VARCHAR(100)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="service">
           <mxGeometry x="156" y="123" width="220" height="23" as="geometry" />
         </mxCell>
         <mxCell id="service-r3-c2" value="UQ+ · NN" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#126552;fontStyle=0;" vertex="1" parent="service">
@@ -2453,7 +2471,7 @@
         <mxCell id="service-r4-c0" value="name" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="service">
           <mxGeometry x="0" y="146" width="156" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="service-r4-c1" value="VARCHAR(100)" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="service">
+        <mxCell id="service-r4-c1" value="VARCHAR(200)" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="service">
           <mxGeometry x="156" y="146" width="220" height="23" as="geometry" />
         </mxCell>
         <mxCell id="service-r4-c2" value="NN" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#126552;fontStyle=0;" vertex="1" parent="service">
@@ -3109,7 +3127,7 @@
         <mxCell id="equipment-r3-c0" value="asset_code" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="equipment">
           <mxGeometry x="0" y="123" width="156" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="equipment-r3-c1" value="VARCHAR(32)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="equipment">
+        <mxCell id="equipment-r3-c1" value="VARCHAR(100)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="equipment">
           <mxGeometry x="156" y="123" width="220" height="23" as="geometry" />
         </mxCell>
         <mxCell id="equipment-r3-c2" value="UQ+ · NN" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#875121;fontStyle=0;" vertex="1" parent="equipment">
@@ -3121,7 +3139,7 @@
         <mxCell id="equipment-r4-c0" value="name" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="equipment">
           <mxGeometry x="0" y="146" width="156" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="equipment-r4-c1" value="VARCHAR(120)" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="equipment">
+        <mxCell id="equipment-r4-c1" value="VARCHAR(200)" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="equipment">
           <mxGeometry x="156" y="146" width="220" height="23" as="geometry" />
         </mxCell>
         <mxCell id="equipment-r4-c2" value="NN" style="html=1;whiteSpace=nowrap;fillColor=#F6F8FC;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#875121;fontStyle=0;" vertex="1" parent="equipment">
@@ -3133,7 +3151,7 @@
         <mxCell id="equipment-r5-c0" value="model_name" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="equipment">
           <mxGeometry x="0" y="169" width="156" height="23" as="geometry" />
         </mxCell>
-        <mxCell id="equipment-r5-c1" value="VARCHAR(120)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="equipment">
+        <mxCell id="equipment-r5-c1" value="VARCHAR(200)" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Consolas;fontSize=12;fontColor=#1C2C43;fontStyle=0;" vertex="1" parent="equipment">
           <mxGeometry x="156" y="169" width="220" height="23" as="geometry" />
         </mxCell>
         <mxCell id="equipment-r5-c2" value="NULL" style="html=1;whiteSpace=nowrap;fillColor=#FFFFFF;strokeColor=#DCE4EF;strokeWidth=0.5;align=left;spacingLeft=7;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#875121;fontStyle=0;" vertex="1" parent="equipment">

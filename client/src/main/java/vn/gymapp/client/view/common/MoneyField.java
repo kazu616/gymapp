@@ -7,14 +7,14 @@ import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DocumentFilter;
 
-final class SalaryField extends JTextField {
+final class MoneyField extends JTextField {
     static boolean supports(String field) {
-        return field.equals("monthly_salary_vnd") || field.equals("payroll_vnd");
+        return field.endsWith("_vnd") && !field.endsWith("_rate_vnd");
     }
 
-    SalaryField(String initial) {
+    MoneyField(String initial) {
         super(24);
-        ((AbstractDocument) getDocument()).setDocumentFilter(new SalaryFilter());
+        ((AbstractDocument) getDocument()).setDocumentFilter(new MoneyFilter());
         setText(initial);
     }
 
@@ -22,7 +22,7 @@ final class SalaryField extends JTextField {
         return getText().replace(".", "");
     }
 
-    private final class SalaryFilter extends DocumentFilter {
+    private final class MoneyFilter extends DocumentFilter {
         @Override
         public void insertString(FilterBypass bypass, int offset, String text, AttributeSet attributes)
                 throws BadLocationException {

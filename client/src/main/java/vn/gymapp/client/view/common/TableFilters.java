@@ -74,7 +74,9 @@ public final class TableFilters {
                 List<String> values = options(page,field);
                 if(values.isEmpty()) {
                     String initial = saved.getOrDefault("value", "");
-                    text = Theme.input(SalaryField.supports(field) ? new SalaryField(initial) : new JTextField(initial, 20));
+                    text = Theme.input(MoneyField.supports(field) ? new MoneyField(initial) : new JTextField(initial, 20));
+                    if (!(text instanceof MoneyField) && !field.endsWith("_vnd") && !TIMES.contains(field))
+                        TextLimits.attach(text, field);
                     text.setToolTipText("Nhập nội dung cần tìm; để trống để bỏ qua");control=text;
                 } else {
                     choice=Theme.input(new JComboBox<Option>());choice.addItem(new Option("","Tất cả"));
@@ -98,7 +100,7 @@ public final class TableFilters {
                         "value",first.isEmpty()?last:first,"end",last);
             }
             String value;
-            if (text instanceof SalaryField salary) value = salary.amount();
+            if (text instanceof MoneyField amount) value = amount.amount();
             else if (text != null) value = text.getText().strip();
             else value = ((Option)choice.getSelectedItem()).value();
             if (value.isEmpty()) return null;
@@ -112,6 +114,7 @@ public final class TableFilters {
     }
     private static boolean date(String field){return Vietnamese.dateOrTime(field)&&!TIMES.contains(field);}
     public static List<String> options(String page,String field) {
+        if (field.equals("license_status")) return List.of("ACTIVE","SCHEDULED","EXPIRED","REVOKED");
         if(field.equals("payment_methods"))return List.of("CASH","TRANSFER","CARD");
         if(field.equals("access_windows"))return List.of("ALL_DAY","AM","PM");
         if(field.equals("payment_method")) return List.of("CASH","TRANSFER","CARD");

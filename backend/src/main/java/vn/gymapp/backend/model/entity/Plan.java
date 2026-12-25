@@ -19,10 +19,10 @@ public class Plan {
     @Column(name="branch_id")
     public Long branchId;
 
-    @Column(name="code",length=32)
+    @Column(name="code",length=100)
     public String code;
 
-    @Column(name="name",length=120)
+    @Column(name="name",length=200)
     public String name;
 
     @Column(name="kind",columnDefinition="enum('DAY_PASS','MEMBERSHIP')")

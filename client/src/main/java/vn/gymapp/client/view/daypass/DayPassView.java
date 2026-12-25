@@ -36,6 +36,7 @@ public final class DayPassView extends JPanel implements ScreenLifecycle {
         JPanel card = Theme.card(new BorderLayout(0,20));
         JPanel heading = Theme.panel(new GridLayout(0,1,0,6));heading.add(offer);heading.add(date);card.add(heading,BorderLayout.NORTH);
         JPanel fields = Theme.panel(new GridBagLayout());
+        vn.gymapp.client.view.common.TextLimits.attach(phone, "phone");
         addField(fields,0,"Số điện thoại",phone);addField(fields,1,"Phương thức thanh toán",method);
         phone.getAccessibleContext().setAccessibleName("Số điện thoại khách tập ngày");phone.setToolTipText("Nhập số điện thoại người mua vé");
         method.setRenderer(new DefaultListCellRenderer(){
@@ -51,7 +52,7 @@ public final class DayPassView extends JPanel implements ScreenLifecycle {
         add(card,BorderLayout.NORTH);sell.setEnabled(false);refresh.addActionListener(e->reload());sell.addActionListener(e->sell());phone.addActionListener(e->{if(sell.isEnabled())sell();});
     }
     private void addField(JPanel form,int row,String name,JComponent input){
-        JLabel label = Theme.label(name,14,Font.BOLD,Theme.INK);label.setLabelFor(input);
+        JLabel label = Theme.label(Theme.required(name),14,Font.BOLD,Theme.INK);label.setLabelFor(input);
         GridBagConstraints gc = new GridBagConstraints();gc.gridx=0;gc.gridy=row;gc.anchor=GridBagConstraints.WEST;gc.insets=new Insets(5,0,5,20);form.add(label,gc);
         gc=new GridBagConstraints();gc.gridx=1;gc.gridy=row;gc.weightx=1;gc.fill=GridBagConstraints.HORIZONTAL;gc.insets=new Insets(5,0,5,0);form.add(input,gc);
     }

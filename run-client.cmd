@@ -6,6 +6,10 @@ if not exist ".env" (
     goto :failed
 )
 set "GYM_CLIENT_JAR=client\target\gym-client.jar"
+rem A running client can lock the original JAR. Prefer the newest completed build.
+if exist "client\target\gym-client-next.jar" (
+    for /f "delims=" %%J in ('dir /b /a:-d /o:d /t:w "client\target\gym-client.jar" "client\target\gym-client-next.jar" 2^>nul') do set "GYM_CLIENT_JAR=client\target\%%J"
+)
 if not exist "%GYM_CLIENT_JAR%" (
     echo Missing client\target\gym-client.jar. See README.md to build the client.
     goto :failed

@@ -26,6 +26,8 @@ public class MemberService {
 
     public void validate(Long branch, Map<String, Object> merged, Map<String, Object> changes) {
         requiredFields(merged,"full_name","phone_e164");
+        if (changes.get("cccd") instanceof String cccd && !cccd.matches("[0-9]{12}"))
+            throw Problem.invalid("Số CCCD phải gồm đúng 12 chữ số.");
         if(changes.containsKey("phone_e164")) changes.put("phone_e164",phone(required(merged,"phone_e164")));
         if(merged.get("coach_staff_id")!=null) {
             Map<String, Object> coach = catalogAccess.find(STAFF,branch,id(merged,"coach_staff_id"));
@@ -34,7 +36,7 @@ public class MemberService {
     }
 
     public void coachView(Map<String,Object> row) {
-        row.keySet().removeAll(Set.of("access_code","package_value_vnd","current_plan_price_vnd","has_renewal","can_buy","can_renew","can_upgrade"));
+        row.keySet().removeAll(Set.of("cccd","access_code","package_value_vnd","current_plan_price_vnd","has_renewal","can_buy","can_renew","can_upgrade"));
     }
 
     public MembershipLookup membershipLookup(long branch,LocalDateTime now) {

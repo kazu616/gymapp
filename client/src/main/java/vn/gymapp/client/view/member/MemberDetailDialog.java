@@ -29,9 +29,10 @@ final class MemberDetailDialog {
         if(!window.user().coach())heading.add(access,BorderLayout.EAST);content.add(heading,BorderLayout.NORTH);
         DetailSections sections = new DetailSections();
         JPanel profile = Theme.panel(new GridLayout(0,2,16,9));
-        for(String field:List.of("access_code","phone_e164","date_of_birth","gender","email","address","coach_staff_id","note",
+        for(String field:List.of("access_code","phone_e164","cccd","date_of_birth","gender","email","address","coach_staff_id","note",
                 "is_active","plan_name","plan_starts_at","plan_ends_at","membership_status")) {
             if (field.equals("access_code") && !member.hasNonNull(field)) continue;
+            if (field.equals("cccd") && window.user().coach()) continue;
             profile.add(Theme.label(field.equals("coach_staff_id")?"PT phụ trách":Vietnamese.label("member",field),13,Font.PLAIN,Theme.MUTED));
             String text=Vietnamese.format(field,member.path(field));
             if(field.equals("coach_staff_id")) {

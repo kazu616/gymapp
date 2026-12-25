@@ -51,7 +51,7 @@ final class MemberPurchaseDialog {
             JPanel fields = Theme.panel(new GridLayout(0,1,0,9));
             JComboBox<PlanOption> planBox = new JComboBox<PlanOption>();
             for(JsonNode plan:eligible) planBox.addItem(new PlanOption(plan));
-            fields.add(new JLabel("Gói tập"));
+            fields.add(new JLabel(Theme.required("Gói tập")));
             fields.add(Theme.input(planBox));
             if(upgrade) {
                 fields.add(Theme.label("Khấu trừ "+Vietnamese.number(credit,0)+" ₫ từ gói hiện tại",14,Font.PLAIN,Theme.MUTED));
@@ -70,7 +70,7 @@ final class MemberPurchaseDialog {
                     13,Font.PLAIN,Theme.MUTED));
             JComboBox<String> payment = new JComboBox<String>(java.util.Arrays.stream(data.branch().path("payment_methods").asText().split(","))
                     .filter(method->List.of("CASH","TRANSFER").contains(method)).toArray(String[]::new));
-            fields.add(new JLabel("Thanh toán bằng"));
+            fields.add(new JLabel(Theme.required("Thanh toán bằng")));
             payment.setRenderer(new DefaultListCellRenderer() {
                 @Override public Component getListCellRendererComponent(JList<?> list,Object value,int index,boolean selected,boolean focus) {
                     return super.getListCellRendererComponent(list,value==null?"Chọn phương thức":

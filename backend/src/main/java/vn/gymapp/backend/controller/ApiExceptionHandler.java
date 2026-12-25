@@ -22,6 +22,9 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> conflict(DataIntegrityViolationException e) {
+        if (String.valueOf(e.getMostSpecificCause().getMessage()).contains("uq_member_branch_cccd"))
+            return ResponseEntity.status(409).body(new ErrorResponse(ErrorCode.DATA_CONFLICT.name(),
+                    "Số CCCD đã được sử dụng tại chi nhánh này."));
         return ResponseEntity.status(409).body(new ErrorResponse(ErrorCode.DATA_CONFLICT.name(), "Dữ liệu bị trùng, thiếu hoặc có liên kết cần giữ."));
     }
 }

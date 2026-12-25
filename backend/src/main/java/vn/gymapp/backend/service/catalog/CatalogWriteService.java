@@ -69,7 +69,7 @@ public class CatalogWriteService {
         for(String field:resource.fields) {
             if(form.containsKey(field)) {
                 Object value = form.get(field);
-                changes.put(field, value instanceof String ? text(form, field) : value);
+                changes.put(field, value instanceof String input ? catalogText(field, input) : value);
             }
         }
         if(resource==BRANCH && branch!=null) changes.keySet().removeAll(Set.of("tenant_id","is_active"));

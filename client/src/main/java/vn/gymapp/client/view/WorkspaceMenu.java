@@ -20,7 +20,7 @@ import vn.gymapp.client.view.member.MemberView;
 import vn.gymapp.client.view.payment.PaymentHistory;
 import vn.gymapp.client.view.plan.PlanView;
 import vn.gymapp.client.view.platform.LicenseHistoryView;
-import vn.gymapp.client.view.platform.PlatformActionsView;
+import vn.gymapp.client.view.platform.PlatformWorkspace;
 import vn.gymapp.client.view.platform.TenantView;
 import vn.gymapp.client.view.report.ReportView;
 import vn.gymapp.client.view.service.ServiceView;
@@ -56,16 +56,15 @@ final class WorkspaceMenu {
 
     private void addPlatformMenu() {
         navigation.group("Nền tảng");
-        navigation.add(new TenantView(window, services.catalog(), "Đại lý"));
-        navigation.add(new BranchView(window, services.catalog(), "Chi nhánh"));
-        navigation.add(new LicenseHistoryView(window, services.catalog(), "Lịch sử giấy phép"));
-        navigation.add("Cấp / thu hồi giấy phép", new PlatformActionsView(window, services.platform()));
+        navigation.add("Đại lý", new PlatformWorkspace(window, services));
     }
 
     private void addTenantMenu(SessionUser user) {
         navigation.group("Đại lý của tôi");
         navigation.add(new TenantView(window, services.catalog(), "Thông tin đại lý"));
-        navigation.add(new BranchView(window, services.catalog(), "Các chi nhánh"));
+        BranchView branches = new BranchView(window, services.catalog(), "Các chi nhánh");
+        branches.enableManagerAccounts(services.platform());
+        navigation.add(branches);
         navigation.add(new LicenseHistoryView(window, services.catalog(), "Giấy phép của chuỗi"));
         if (!user.branchId().isBlank()) addBranchMenu(user);
     }

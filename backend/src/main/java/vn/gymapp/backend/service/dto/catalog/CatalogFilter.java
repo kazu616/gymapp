@@ -12,6 +12,7 @@ public record CatalogFilter(String field, FilterOperator operator, String value,
     public static List<CatalogFilter> validate(Resource resource,List<CatalogFilter> filters) {
         if(filters==null || filters.size()>40) throw new IllegalArgumentException("Bộ lọc không hợp lệ.");
         HashSet<String> allowed = new HashSet<>(resource.fields);
+        if (resource == Resource.MEMBER) allowed.remove("cccd");
         allowed.add(resource.key());
         if(resource.scoped()) allowed.add("branch_id");
         if(resource==Resource.MEMBER) allowed.addAll(List.of("access_code","plan_name","plan_ends_at","membership_status"));
@@ -19,7 +20,7 @@ public record CatalogFilter(String field, FilterOperator operator, String value,
         if(resource==Resource.DAY_PASS) allowed.addAll(List.of("plan_code","plan_name"));
         if(resource==Resource.STAFF) allowed.addAll(List.of("managed_members","access_code"));
         if(resource==Resource.BRANCH)allowed.add("tenant_name");
-        if(resource==Resource.LICENSE)allowed.add("branch_name");
+        if(resource==Resource.LICENSE)allowed.addAll(List.of("branch_name", "tenant_id", "license_status"));
         HashSet<String> seen = new HashSet<String>();
         for(CatalogFilter filter:filters) {
             if(filter==null || !allowed.contains(filter.field) || !seen.add(filter.field)
